@@ -122,6 +122,8 @@ export interface Dashboard {
     entries: number;
     average: number | null;
     daily: { date: string; average: number | null; count: number }[];
+    /** Last 84 days (12 weeks), oldest first, regardless of the selected range. */
+    calendar: { date: string; average: number | null; count: number }[];
     distribution: number[];
     topTags: { id: string; label: string; count: number }[];
     streak: number;

@@ -42,6 +42,7 @@
 
 .navLink {
   position: relative;
+  white-space: nowrap;
   color: var(--ink-soft);
   text-decoration: none;
   font-weight: 700;
@@ -221,5 +222,129 @@
 @media (min-width: 860px) {
   .footerInner {
     grid-template-columns: 1.4fr 1fr;
+  }
+}
+
+/* ---------- Quick mood log ---------- */
+
+.quick {
+  position: relative;
+}
+
+.quickButton {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 38px;
+  padding: 0.2rem 0.85rem 0.2rem 0.3rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--rule-strong);
+  background: var(--sheet);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.quickButton:hover {
+  border-color: var(--ink);
+}
+
+.quickPanel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 360px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--rule);
+  padding: var(--space-4);
+  z-index: 50;
+  animation: popIn 0.16s ease-out;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.quickHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.quickTitle {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.quickDone {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  padding: var(--space-2) 0;
+}
+
+.quickDone p {
+  margin: 0;
+}
+
+.helpShort {
+  display: none;
+}
+
+@media (max-width: 979px) {
+  .quickLabel {
+    display: none;
+  }
+  .quickButton {
+    padding: 0.2rem;
+  }
+  .quickPanel {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    top: calc(var(--header-h) + 8px);
+    width: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .helpLong {
+    display: none;
+  }
+  .helpShort {
+    display: inline;
+  }
+}
+
+@media (min-width: 980px) and (max-width: 1239px) {
+  .quickLabel {
+    display: none;
+  }
+  .quickButton {
+    padding: 0.2rem;
+  }
+}
+
+@media (min-width: 980px) and (max-width: 1099px) {
+  .helpLong {
+    display: none;
+  }
+  .helpShort {
+    display: inline;
   }
 }

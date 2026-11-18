@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChartFrame, DataTable } from "@/components/charts/ChartFrame";
 import {
   CategoryStrengthChart,
@@ -10,7 +10,7 @@ import {
   MeansByLevelChart,
   StressLevelsChart,
 } from "@/components/charts/InsightCharts";
-import { ErrorState, Loading, MarginNote, Segmented } from "@/components/ui/Basics";
+import { ErrorState, Loading, Segmented } from "@/components/ui/Basics";
 import { useApi } from "@/lib/hooks";
 import { formatDate, formatR } from "@/lib/format";
 import type { Insights } from "@/lib/types";
@@ -49,7 +49,8 @@ export function InsightsView() {
   return (
     <div className="page">
       <div className="pageGrid">
-        <MarginNote>Public dataset. Nothing on this page is about you, and none of your entries are used here.</MarginNote>
+        <Contents />
+        <div className="stack-lg">
         <header className={`${styles.hero} sheet-grid`}>
           <span className={styles.publicBadge}>Public dataset, not your personal data</span>
           <h1>What {total} students&apos; answers show</h1>
@@ -75,7 +76,7 @@ export function InsightsView() {
           </ul>
         </header>
 
-        <section aria-labelledby="findings-title">
+        <section id="findings" aria-labelledby="findings-title">
           <h2 id="findings-title">Key findings</h2>
           <ul className={styles.findings}>
             {data.findings.map((finding) => (
@@ -87,7 +88,6 @@ export function InsightsView() {
           </ul>
         </section>
 
-        <MarginNote>Six views of the same {total} records.</MarginNote>
         <section className="sheet">
           <ChartFrame
             id="levels"
@@ -239,7 +239,7 @@ export function InsightsView() {
           </ChartFrame>
         </section>
 
-        <section aria-labelledby="limits-title" className="notice notice-dataset">
+        <section id="limits" aria-labelledby="limits-title" className="notice notice-dataset">
           <h2 id="limits-title">Limitations</h2>
           <ul>
             {data.limitations.map((item) => (
@@ -248,7 +248,7 @@ export function InsightsView() {
           </ul>
         </section>
 
-        <section aria-labelledby="dictionary-title">
+        <section id="dictionary" aria-labelledby="dictionary-title">
           <h2 id="dictionary-title">Data dictionary</h2>
           <p className="muted">Ranges are the values observed in the file. r is the Pearson correlation with stress level.</p>
           <DataTable
@@ -279,7 +279,53 @@ export function InsightsView() {
             {data.meta.sourceNote}
           </p>
         </section>
+        </div>
       </div>
     </div>
+  );
+}
+
+const CONTENTS = [
+  { id: "findings", label: "Key findings" },
+  { id: "levels", label: "Stress levels" },
+  { id: "correlations", label: "Factor links" },
+  { id: "heatmap", label: "Heatmap" },
+  { id: "means", label: "Averages by level" },
+  { id: "explorer", label: "Factor explorer" },
+  { id: "categories", label: "Categories" },
+  { id: "limits", label: "Limitations" },
+  { id: "dictionary", label: "Data dictionary" },
+];
+
+/** Sticky contents in the notebook margin, highlighting the section being read. */
+function Contents() {
+  const [active, setActive] = useState("findings");
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible) setActive(visible.target.id);
+      },
+      { rootMargin: "-15% 0px -70% 0px" },
+    );
+    CONTENTS.forEach(({ id }) => {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    });
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <nav className={styles.toc} aria-label="On this page">
+      <p className={styles.tocNote}>Public dataset. Nothing on this page is about you.</p>
+      <ol>
+        {CONTENTS.map(({ id, label }) => (
+          <li key={id}>
+            <a href={`#${id}`} aria-current={active === id ? "true" : undefined}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }

@@ -2,23 +2,37 @@
 
 import Link from "next/link";
 import { CssBars } from "@/components/charts/ChartFrame";
-import { BigScore, ScoreScale } from "@/components/checkins/ScoreScale";
+import { CountUp, SemiGauge } from "@/components/charts/Gauges";
+import { FactorRadar } from "@/components/charts/PersonalCharts";
 import { SupportCallout } from "@/components/resources/Helplines";
 import { StrategyCard } from "@/components/resources/StrategyCard";
 import { ErrorState, Loading, MarginNote } from "@/components/ui/Basics";
+import { Icon } from "@/components/ui/Icon";
 import { formatDate } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { ResultView } from "@/lib/types";
 import styles from "../../checkins.module.css";
 
-function changeSentence(result: ResultView): string | null {
+function Change({ result }: { result: ResultView }) {
   const change = result.change;
-  if (!change) return "This is your first result for this check-in. Take it again in a couple of weeks to see a trend.";
-  if (change.delta === 0) return `Same score as last time (${formatDate(change.previousAt)}).`;
-  const direction = change.delta > 0 ? "higher" : "lower";
-  const quality = change.improved === null ? "" : change.improved ? " That's a move in a better direction." : " That's a move in a harder direction.";
-  const size = change.meaningful ? "a meaningful change" : "a small change";
-  return `${Math.abs(change.delta)} points ${direction} than last time (${change.previousScore} on ${formatDate(change.previousAt)}), ${size}.${quality}`;
+  if (!change) {
+    return <p className="muted small">Your first result for this check-in. Take it again in a couple of weeks to see a trend.</p>;
+  }
+  if (change.delta === 0) {
+    return <span className="delta">Same as last time ({formatDate(change.previousAt)})</span>;
+  }
+  return (
+    <p style={{ margin: 0, display: "grid", gap: "var(--space-1)" }}>
+      <span className={`delta ${change.improved ? "delta-better" : "delta-harder"}`}>
+        <Icon name={change.delta > 0 ? "arrowUp" : "arrowDown"} size={14} />
+        {Math.abs(change.delta)} points since {formatDate(change.previousAt)}
+      </span>
+      <span className="small muted">
+        {change.meaningful ? "A meaningful change" : "A small change"}
+        {change.improved === null ? "." : change.improved ? ", in a better direction." : ", in a harder direction."}
+      </span>
+    </p>
+  );
 }
 
 export function ResultPageView({ id }: { id: string }) {
@@ -50,20 +64,27 @@ export function ResultPageView({ id }: { id: string }) {
           <h1>Your result</h1>
         </header>
 
-        <section className={`sheet ${styles.resultTop}`} aria-label="Score">
-          <div>
-            <BigScore score={result.score} max={result.maxScore} />
-            <p className={`tone tone-${result.band.tone}`} style={{ marginTop: "var(--space-2)" }}>
+        <section className={`sheet ${styles.resultHero}`} aria-label="Score">
+          <div className={styles.gaugeCol}>
+            <SemiGauge score={result.score} max={result.maxScore} bands={result.bands} />
+            <div className={styles.gaugeScore}>
+              <span className={styles.bigScore}>
+                <CountUp value={result.score} duration={1300} />
+              </span>
+              <span className={styles.outOf}>/ {result.maxScore}</span>
+            </div>
+            <p className={`tone tone-${result.band.tone}`} style={{ margin: 0 }}>
               {result.band.label}
             </p>
-            <p className="small muted">{result.scoreLabel}</p>
-            <ScoreScale bands={result.bands} score={result.score} max={result.maxScore} />
+            <p className="small muted" style={{ margin: 0 }}>
+              {result.scoreLabel}
+            </p>
           </div>
-          <div>
-            <p className={styles.headline}>{interpretation.headline}</p>
-            <p>{interpretation.summary}</p>
-            <p className="muted">{changeSentence(result)}</p>
-            <ul className="small muted">
+          <div style={{ display: "grid", gap: "var(--space-3)" }}>
+            <h2 style={{ margin: 0 }}>{interpretation.headline}</h2>
+            <p style={{ margin: 0 }}>{interpretation.summary}</p>
+            <Change result={result} />
+            <ul className="small muted" style={{ margin: 0 }}>
               {interpretation.points.map((point) => (
                 <li key={point}>{point}</li>
               ))}
@@ -77,7 +98,12 @@ export function ResultPageView({ id }: { id: string }) {
           <section className="sheet" aria-labelledby="areas-title">
             <h2 id="areas-title">Strain by area</h2>
             <p className="muted">0 means no strain in that area; 100 means every answer pointed to strain.</p>
-            <CssBars rows={result.details.categories.map((c) => ({ label: c.label, value: c.strain }))} />
+            <div className={styles.areaGrid}>
+              <div className={styles.radarBox}>
+                <FactorRadar categories={result.details.categories} />
+              </div>
+              <CssBars rows={result.details.categories.map((c) => ({ label: c.label, value: c.strain }))} />
+            </div>
           </section>
         ) : null}
 
@@ -87,7 +113,16 @@ export function ResultPageView({ id }: { id: string }) {
             <div className={styles.focusList}>
               {result.focusAreas.map((area) => (
                 <div key={area.id} className={styles.focus}>
-                  <h3>{area.title}</h3>
+                  <h3>
+                    {area.title}
+                    {area.strain !== null ? (
+                      <span className={styles.strainDots} role="img" aria-label={`Strain ${area.strain} of 4`}>
+                        {[1, 2, 3, 4].map((n) => (
+                          <i key={n} data-on={n <= (area.strain ?? 0)} />
+                        ))}
+                      </span>
+                    ) : null}
+                  </h3>
                   <p className="muted" style={{ margin: 0 }}>
                     You rated <strong>{area.label.toLowerCase()}</strong> as one of the areas causing you most strain.
                   </p>

@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { Icon } from "../ui/Icon";
 import styles from "./layout.module.css";
 import { LogoMark } from "./Logo";
+import { QuickMood } from "./QuickMood";
 
 const PRIVATE_LINKS = [
   { href: "/dashboard", label: "Dashboard" },
@@ -14,12 +15,12 @@ const PRIVATE_LINKS = [
   { href: "/mood", label: "Mood" },
   { href: "/insights", label: "Insights" },
   { href: "/coping", label: "Coping" },
-  { href: "/resources", label: "Help & resources" },
+  { href: "/resources", label: "Resources" },
 ];
 
 const PUBLIC_LINKS = [
   { href: "/insights", label: "Insights" },
-  { href: "/resources", label: "Help & resources" },
+  { href: "/resources", label: "Resources" },
 ];
 
 export function SiteHeader() {
@@ -69,9 +70,11 @@ export function SiteHeader() {
         </nav>
 
         <div className={styles.right}>
+          {status === "authenticated" ? <QuickMood /> : null}
           <Link href="/resources#helplines" className={styles.help}>
             <Icon name="lifebuoy" size={18} />
-            Get help now
+            <span className={styles.helpLong}>Get help now</span>
+            <span className={styles.helpShort}>Help</span>
           </Link>
 
           {status === "authenticated" && user ? (

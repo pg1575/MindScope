@@ -1,6 +1,6 @@
 "use client";
 
-import { Doughnut, Line } from "react-chartjs-2";
+import { Doughnut, Line, Radar } from "react-chartjs-2";
 import { axis, baseOptions, useChartTheme } from "@/lib/chartTheme";
 import { formatDate, formatDayLabel } from "@/lib/format";
 
@@ -136,6 +136,52 @@ export function ScoreTrendChart({
         scales: {
           x: axis(theme, { grid: { display: false }, ticks: { color: theme.inkSoft, maxTicksLimit: 6, maxRotation: 0 } }),
           y: axis(theme, { min: 0, max }),
+        },
+      }}
+    />
+  );
+}
+
+function withAlpha(color: string, alpha: number): string {
+  if (!color.startsWith("#")) return color;
+  const n = parseInt(color.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+/** Strain profile across the five factor categories (Stress Factors Check). */
+export function FactorRadar({ categories }: { categories: { label: string; strain: number }[] }) {
+  const theme = useChartTheme();
+  if (!theme) return null;
+  return (
+    <Radar
+      role="img"
+      aria-label={`Strain by area: ${categories.map((c) => `${c.label} ${c.strain}`).join(", ")}`}
+      data={{
+        labels: categories.map((c) => c.label),
+        datasets: [
+          {
+            label: "Strain (0–100)",
+            data: categories.map((c) => c.strain),
+            backgroundColor: withAlpha(theme.accent, 0.2),
+            borderColor: theme.ink,
+            borderWidth: 2,
+            pointBackgroundColor: theme.ink,
+            pointRadius: 4,
+          },
+        ],
+      }}
+      options={{
+        ...baseOptions(theme),
+        plugins: { ...baseOptions(theme).plugins, legend: { display: false } },
+        scales: {
+          r: {
+            min: 0,
+            max: 100,
+            ticks: { stepSize: 25, display: false },
+            grid: { color: theme.rule },
+            angleLines: { color: theme.rule },
+            pointLabels: { color: theme.ink, font: { size: 13, weight: "bold" } },
+          },
         },
       }}
     />

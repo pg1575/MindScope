@@ -117,21 +117,41 @@
   text-align: center;
 }
 
-.breathStage {
-  width: 180px;
-  height: 180px;
-  display: grid;
-  place-items: center;
+.breathSvg {
+  width: 100%;
+  max-width: 220px;
+  display: block;
+  overflow: visible;
 }
 
-.breathShape {
-  width: 100px;
-  height: 100px;
-  border-radius: 24px;
-  background: var(--sheet);
-  border: 3px solid var(--ink);
-  transition-property: transform;
-  transition-timing-function: ease-in-out;
+.breathText {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.breathCount {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 650;
+  fill: var(--ink);
+}
+
+.breathIdle {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+
+.exerciseCompact {
+  padding: var(--space-3);
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.exerciseCompact .breathSvg {
+  max-width: 170px;
 }
 
 .breathLabel {
@@ -148,6 +168,7 @@
 }
 
 .groundCount {
+  display: block;
   font-family: var(--font-serif);
   font-size: 3rem;
   line-height: 1;

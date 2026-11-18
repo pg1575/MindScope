@@ -1,55 +1,168 @@
 .hero {
-  padding-top: var(--space-4);
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+  padding-top: var(--space-2);
+}
+
+@media (min-width: 980px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--space-7);
+  }
 }
 
 .heroTitle {
   font-size: var(--step-4);
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-  max-width: 11ch;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  max-width: 10ch;
   margin-bottom: var(--space-5);
 }
 
 .lede {
-  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  font-size: clamp(1.1rem, 1rem + 0.45vw, 1.32rem);
+  line-height: 1.55;
   color: var(--ink-soft);
-  max-width: 52ch;
+  max-width: 46ch;
   margin-bottom: var(--space-6);
 }
 
-.heroSheet {
-  padding: var(--space-6) var(--space-5) var(--space-5);
-  max-width: 760px;
-}
-
-.heroSheet .small {
+.trust {
   margin: var(--space-4) 0 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
 }
 
-.features {
+.tryCard {
+  --rule-gap: 2.25rem;
+  padding: var(--space-5);
   display: grid;
-  gap: var(--space-5) var(--space-6);
+  gap: var(--space-3);
+  box-shadow: 6px 6px 0 var(--rule);
 }
 
-@media (min-width: 760px) {
-  .features {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.tryTitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.faceStage {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) 0 var(--space-3);
+}
+
+.faceLabel {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  font-weight: 600;
+  margin: 0;
+  min-height: 2.2rem;
+}
+
+.tryHint {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.steps h2 {
+  margin-bottom: var(--space-5);
+}
+
+.stepList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-5);
+  counter-reset: step;
+}
+
+@media (min-width: 860px) {
+  .stepList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.feature {
-  border-top: 2px solid var(--ink);
-  padding-top: var(--space-3);
+.stepList li {
+  counter-increment: step;
+  margin: 0;
+  padding: var(--space-5);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
 }
 
-.feature h2 {
-  font-size: 1.45rem;
-  margin-bottom: var(--space-2);
+.stepList h3::before {
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-right: 0.55rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
 }
 
-.feature p {
+.stepList p {
+  margin: 0;
   color: var(--ink-soft);
+}
+
+.stepVisual {
+  height: 110px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin-bottom: var(--space-2);
+}
+
+.miniWeek {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.miniWeek span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.miniChips {
+  display: grid;
+  gap: 6px;
+}
+
+.miniChips span {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--rule-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--paper);
+}
+
+.miniChips em {
+  font-style: normal;
+  color: var(--ink-soft);
 }
 
 .dataStrip {
@@ -83,7 +196,7 @@
   padding: 0;
   margin: 0;
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 @media (min-width: 760px) {
@@ -94,6 +207,20 @@
 
 .promises li {
   margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.promiseIcon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--accent-tint);
+  color: var(--ink);
 }
 
 .promises strong {
@@ -112,6 +239,7 @@
 @media (min-width: 900px) {
   .authLayout {
     grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+    gap: var(--space-7);
   }
 }
 
@@ -123,4 +251,10 @@
 .authAside h2 {
   font-size: 1.3rem;
   color: var(--ink);
+}
+
+@media (max-width: 899px) {
+  .authAside > :first-child {
+    display: none;
+  }
 }

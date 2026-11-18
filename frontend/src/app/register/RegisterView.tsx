@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { moodEmoji, moodLabel } from "@/components/mood/MoodPicker";
+import { MoodFace } from "@/components/mood/MoodFace";
+import { moodLabel } from "@/components/mood/MoodPicker";
 import { MarginNote, PasswordField, TextField } from "@/components/ui/Basics";
 import { useToast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { announceMoodLogged } from "@/lib/events";
 import type { User } from "@/lib/types";
+import { JournalPreview } from "@/components/auth/JournalPreview";
 import styles from "../home.module.css";
 
 function passwordProblem(password: string): string | undefined {
@@ -51,6 +54,7 @@ export function RegisterView() {
       setUser(user);
       if (hasMood) {
         await api("/moods", { body: { mood: pendingMood } }).catch(() => undefined);
+        announceMoodLogged();
         toast("Account created and your first mood logged");
       } else {
         toast("Welcome to MindScope");
@@ -75,10 +79,12 @@ export function RegisterView() {
           <section className="sheet" aria-labelledby="register-title">
             <h1 id="register-title">Create your account</h1>
             {hasMood ? (
-              <p className="notice">
-                <span aria-hidden="true">{moodEmoji(pendingMood)} </span>
-                We&apos;ll log your mood as <strong>{moodLabel(pendingMood)}</strong> once your account is ready.
-              </p>
+              <div className="notice" style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", marginBottom: "var(--space-4)" }}>
+                <MoodFace value={pendingMood} size={44} />
+                <p style={{ margin: 0 }}>
+                  We&apos;ll log your mood as <strong>{moodLabel(pendingMood)}</strong> once your account is ready.
+                </p>
+              </div>
             ) : null}
             <form onSubmit={submit} noValidate>
               <TextField
@@ -134,6 +140,7 @@ export function RegisterView() {
             </p>
           </section>
           <aside className={styles.authAside}>
+            <JournalPreview />
             <h2>What we keep, and what we don&apos;t</h2>
             <p>We store your name, email, check-in results and mood entries so you can see your own trends. Nobody else can see them.</p>
             <p>You can download or permanently delete everything from Settings at any time.</p>

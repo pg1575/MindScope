@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ConfirmDialog, MarginNote, PageHeader, PasswordField, TextField } from "@/components/ui/Basics";
 import { Icon } from "@/components/ui/Icon";
+import { Switch } from "@/components/ui/Switch";
 import { useToast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -124,17 +125,14 @@ export function SettingsView() {
 
         <section className="sheet" id="ai" aria-labelledby="ai-title">
           <h2 id="ai-title">AI personalisation</h2>
-          <div className="check">
-            <input
-              id="ai-toggle"
-              type="checkbox"
-              checked={user.preferences.aiPersonalisation}
-              disabled={aiBusy}
-              onChange={(event) => void toggleAi(event.target.checked)}
-            />
-            <label htmlFor="ai-toggle">
+          <div className="cluster" style={{ flexWrap: "nowrap", gap: "var(--space-4)", marginBottom: "var(--space-4)" }}>
+            <Switch checked={user.preferences.aiPersonalisation} disabled={aiBusy} onChange={(next) => void toggleAi(next)} labelledBy="ai-toggle-label" />
+            <span id="ai-toggle-label">
               <strong>Let Gemini use my check-in results to tailor suggestions</strong>
-            </label>
+              <span className="small muted" style={{ display: "block" }}>
+                {user.preferences.aiPersonalisation ? "On: replies and suggestions can use your scores." : "Off: replies are general."}
+              </span>
+            </span>
           </div>
           <div className="grid-2">
             <div>

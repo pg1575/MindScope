@@ -6,11 +6,13 @@ Capstone project (CSET400C), Bennett University, Group G417: Geetesh Dalal, Prak
 
 > MindScope supports awareness and self-reflection. It does not diagnose or treat any condition and is not an emergency service.
 
-| Dashboard | Public-dataset insights | Coping assistant |
+| Landing: the face morphs as you hover a mood | Dashboard | Check-in result |
 |---|---|---|
-| ![Dashboard](docs/screenshots/dashboard.jpg) | ![Insights](docs/screenshots/insights.jpg) | ![Coping assistant](docs/screenshots/coping-assistant.jpg) |
+| ![Landing page](docs/screenshots/landing.jpg) | ![Dashboard](docs/screenshots/dashboard.jpg) | ![Check-in result](docs/screenshots/checkin-result.jpg) |
+| **Public-dataset insights** | **Coping assistant** | **Mood journal** |
+| ![Insights](docs/screenshots/insights.jpg) | ![Coping assistant](docs/screenshots/coping-assistant.jpg) | ![Mood journal](docs/screenshots/mood-journal.jpg) |
 
-More screenshots are in [`docs/screenshots/`](docs/screenshots).
+More screenshots (mobile dark mode, the one-tap mood log, breathing exercises) are in [`docs/screenshots/`](docs/screenshots).
 
 ## Contents
 
@@ -50,7 +52,14 @@ More screenshots are in [`docs/screenshots/`](docs/screenshots).
 | Insights page (≥4 visualisations) | Six interactive charts with explanations, limitations and data tables. `frontend/src/app/insights` |
 | SDG "measurable impact" | Anonymous counters (check-ins completed, resource visits) and in-app feedback. `npm run metrics` |
 
-Design idea: personal pages look like a ruled notebook (with a rose margin line and margin notes), while the public-dataset Insights page uses graph paper. The visual difference reinforces gap **G3**: your own records and the dataset's aggregate findings are never mixed.
+### Design and interaction
+
+- **A student's notebook.** Personal pages are ruled paper with a rose margin line and handwritten-style margin notes. The public-dataset Insights page is graph paper. The visual difference reinforces gap **G3**: your own records and the dataset's findings never look alike.
+- **The MindScope face** (`components/mood/MoodFace.tsx`) is the signature element: a hand-drawn SVG face whose brows, eyes, mouth, cheeks and colour morph continuously from "very low" to "great". It previews moods as you hover, shows today's mood, fills the week strip, and acts as the coping assistant's avatar.
+- **One-tap mood logging** from any page (the "Log mood" button in the header) and from the dashboard's "today" card. Open pages refresh automatically.
+- **Animated, meaningful visuals:** score rings with trend sparklines, a speedometer gauge whose needle swings to your result, a radar chart of stress areas, a 12-week mood calendar with a summary, and six interactive dataset charts.
+- **Calm interactions:** a focused one-question-at-a-time check-in with an intro screen and number-key shortcuts (press 1–6), box breathing as a dot travelling round a square, a growing and shrinking breathing orb, a typing indicator and follow-up chips in the coping chat, and a contents list in the Insights margin that highlights the section you're reading.
+- **Quality floor:** responsive from 360 px phones to desktops, automatic dark mode, visible keyboard focus everywhere, screen-reader labels and data tables for every chart, and all animation switched off when the device asks for reduced motion.
 
 ## 2. Tech stack
 
@@ -190,7 +199,9 @@ mindscope/
 │   └── src/
 │       ├── proxy.ts          page-level route protection
 │       ├── app/              one folder per page (page.tsx + *View.tsx + *.module.css)
-│       ├── components/       ui/, layout/, charts/, checkins/, mood/, coping/, resources/
+│       ├── components/       ui/ (buttons, fields, switch, toasts), layout/ (header, quick mood log),
+│       │                     mood/ (MoodFace, picker), charts/ (gauges, calendar, Chart.js charts),
+│       │                     coping/, resources/ (helplines, strategy cards, breathing exercises), auth/
 │       ├── content/          helplines.json (offline copy), guides.ts
 │       └── lib/              api.ts, auth.tsx, hooks.ts, types.ts, chartTheme.ts, format.ts
 ├── data-science/
@@ -326,7 +337,7 @@ All routes are in `backend/src/routes/index.ts`. Responses are JSON. Errors look
 | POST | `/api/moods` | ✓ | `{ mood, tags?, note?, loggedAt? }` |
 | PATCH | `/api/moods/:id` | ✓ | Edit an entry |
 | DELETE | `/api/moods/:id` | ✓ | Delete an entry |
-| GET | `/api/dashboard` | ✓ | `?days=7..90&tz=Asia/Kolkata`: latest results, trends, mood series |
+| GET | `/api/dashboard` | ✓ | `?days=7..90&tz=Asia/Kolkata`: latest results, trends, mood series and a 12-week calendar |
 | GET | `/api/recommendations` | ✓ | Rule-based suggestions (always available) |
 | POST | `/api/recommendations/ai` | ✓ | Gemini-personalised suggestions (opt-in, rate-limited) |
 | GET | `/api/insights` | | Public-dataset insights |
@@ -473,7 +484,7 @@ If you change the *shape* of existing fields, bump `SCHEMA_VERSION` in `data-sci
 
 ### Change the look
 
-Colours, fonts, spacing and the notebook motifs are design tokens at the top of `frontend/src/app/globals.css`, with a dark-mode block below them. Charts read their colours from the same tokens (`frontend/src/lib/chartTheme.ts`).
+Colours, fonts, spacing and the notebook motifs are design tokens at the top of `frontend/src/app/globals.css`, with a dark-mode block below them. Charts read their colours from the same tokens (`frontend/src/lib/chartTheme.ts`). The face's colours are `FILLS` in `frontend/src/components/mood/MoodFace.tsx`; keep them in step with the `--mood-1` … `--mood-5` tokens so charts and faces match. Animations go through `useTween` in `frontend/src/lib/motion.ts`, which already respects reduced-motion settings.
 
 ### Use a different dataset
 

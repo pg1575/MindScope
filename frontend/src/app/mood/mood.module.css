@@ -4,8 +4,10 @@
 }
 
 .logger {
+  --rule-gap: 2.25rem;
   display: grid;
   gap: var(--space-4);
+  box-shadow: 6px 6px 0 var(--rule);
 }
 
 .logger h2 {
@@ -76,4 +78,14 @@
   padding: var(--space-4);
   background: var(--accent-tint);
   border-radius: var(--radius);
+}
+
+.loggerTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.loggerTop h2 {
+  margin: 0 0 var(--space-1);
 }

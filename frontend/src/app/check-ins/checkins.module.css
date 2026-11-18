@@ -43,36 +43,102 @@
 }
 
 .stepper {
-  max-width: 720px;
+  max-width: 760px;
+  width: 100%;
 }
 
-.progress {
-  height: 8px;
+.intro {
+  --rule-gap: 2.4rem;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  box-shadow: 6px 6px 0 var(--rule);
+}
+
+.intro h1 {
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.7rem);
+  margin: 0;
+}
+
+.intro p {
+  margin: 0;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.stepHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.stepHead p {
+  margin: 0;
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-5);
+}
+
+.segments li {
+  flex: 1;
+  height: 7px;
+  margin: 0;
   border-radius: 999px;
   background: var(--neutral-tint);
-  overflow: hidden;
-  margin: var(--space-3) 0 var(--space-5);
+  transition: background-color 0.25s ease;
 }
 
-.progressFill {
-  height: 100%;
+.segments li[data-state="done"] {
   background: var(--ink);
-  transition: width 0.25s ease;
 }
 
-.question legend {
-  font-family: var(--font-serif);
-  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
-  font-weight: 600;
-  line-height: 1.3;
-  margin-bottom: var(--space-5);
-  padding: 0;
+.segments li[data-state="current"] {
+  background: var(--rule-strong);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.card {
+  padding: var(--space-6);
+  box-shadow: 6px 6px 0 var(--rule);
 }
 
 .question {
   border: 0;
   margin: 0;
   padding: 0;
+  animation: questionIn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes questionIn {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.question legend {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: var(--space-5);
+  padding: 0;
+  outline: none;
 }
 
 .options {
@@ -81,19 +147,22 @@
 }
 
 .option {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--space-3);
-  padding: 0.8rem 1rem;
+  padding: 0.85rem 1rem;
   border: 1.5px solid var(--rule-strong);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--sheet);
   cursor: pointer;
   font-weight: 700;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
 }
 
 .option:hover {
   border-color: var(--ink);
+  transform: translateX(3px);
 }
 
 .option:has(input:checked) {
@@ -116,8 +185,103 @@
 .nav {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-5);
+}
+
+.hint {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+@media (max-width: 640px) {
+  .hint {
+    display: none;
+  }
+  .card,
+  .intro {
+    padding: var(--space-5);
+  }
+}
+
+.resultHero {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  box-shadow: 6px 6px 0 var(--rule);
+}
+
+@media (min-width: 900px) {
+  .resultHero {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+  }
+}
+
+.gaugeCol {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--space-1);
+}
+
+.gaugeScore {
+  margin-top: var(--space-1);
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.bigScore {
+  font-family: var(--font-serif);
+  font-size: clamp(3.2rem, 2.4rem + 3vw, 4.4rem);
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.outOf {
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.areaGrid {
+  display: grid;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+@media (min-width: 860px) {
+  .areaGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.radarBox {
+  position: relative;
+  height: 320px;
+}
+
+.strainDots {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+  margin-left: var(--space-2);
+}
+
+.strainDots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--rule-strong);
+}
+
+.strainDots i[data-on="true"] {
+  background: var(--attention);
 }
 
 .resultTop {

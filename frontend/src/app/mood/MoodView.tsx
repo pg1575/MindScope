@@ -1,14 +1,18 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { MoodPicker, moodEmoji, moodLabel } from "@/components/mood/MoodPicker";
+import { MoodCalendar } from "@/components/charts/MoodCalendar";
+import { MoodFace } from "@/components/mood/MoodFace";
+import { MoodPicker, moodLabel } from "@/components/mood/MoodPicker";
 import { TagPicker } from "@/components/mood/TagPicker";
 import { ConfirmDialog, EmptyState, ErrorState, Loading, MarginNote, PageHeader } from "@/components/ui/Basics";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import { formatTime, relativeDay } from "@/lib/format";
+import { announceMoodLogged, useOnMoodLogged } from "@/lib/events";
 import { useApi } from "@/lib/hooks";
+import { dailyAverages } from "@/lib/moodData";
 import type { MoodEntry, MoodOptions } from "@/lib/types";
 import styles from "./mood.module.css";
 
@@ -27,7 +31,9 @@ function dayHeading(iso: string): string {
 export function MoodView() {
   const toast = useToast();
   const options = useApi<MoodOptions>("/moods/options");
-  const list = useApi<{ items: MoodEntry[] }>("/moods?days=60");
+  const list = useApi<{ items: MoodEntry[] }>("/moods?days=84&limit=500");
+  const [preview, setPreview] = useState<number | null>(null);
+  useOnMoodLogged(() => list.reload());
   const [mood, setMood] = useState<number | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [note, setNote] = useState("");
@@ -58,7 +64,8 @@ export function MoodView() {
       setTags([]);
       setNote("");
       setBackdate(false);
-      toast("Mood logged");
+      toast(`Logged as ${moodLabel(entry.mood)}`);
+      announceMoodLogged();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't save your mood.");
     } finally {
@@ -92,8 +99,16 @@ export function MoodView() {
         <PageHeader title="Mood journal" intro="A few seconds a day is enough to start seeing patterns." />
 
         <form className={`sheet sheet-ruled ${styles.logger}`} onSubmit={save} aria-labelledby="log-title">
-          <h2 id="log-title">How are you feeling right now?</h2>
-          <MoodPicker value={mood} onChange={setMood} label="How are you feeling right now?" />
+          <div className={styles.loggerTop}>
+            <MoodFace value={preview ?? mood ?? 3} size={104} blink />
+            <div>
+              <h2 id="log-title">How are you feeling right now?</h2>
+              <p className="muted small" style={{ margin: 0 }}>
+                {mood ? `Selected: ${moodLabel(mood)}` : "Choose a face, then add anything you like."}
+              </p>
+            </div>
+          </div>
+          <MoodPicker value={mood} onChange={setMood} onPreview={setPreview} label="How are you feeling right now?" />
           {options.data ? (
             <div>
               <span className={styles.label} id="tags-label">
@@ -148,7 +163,12 @@ export function MoodView() {
         </form>
 
         <section aria-labelledby="history-title">
-          <h2 id="history-title">Last 60 days</h2>
+          <h2 id="history-title">Last 12 weeks</h2>
+          {list.data && list.data.items.length ? (
+            <div className="sheet" style={{ marginBottom: "var(--space-6)" }}>
+              <MoodCalendar days={dailyAverages(list.data.items, 84)} />
+            </div>
+          ) : null}
           {list.loading ? <Loading /> : null}
           {list.error ? <ErrorState message={list.error.message} onRetry={list.reload} /> : null}
           {list.data && !list.data.items.length ? (
@@ -161,9 +181,7 @@ export function MoodView() {
                 <ul className={styles.entries}>
                   {entries.map((entry) => (
                     <li key={entry.id} className={styles.entry}>
-                      <span className={styles.entryEmoji} aria-hidden="true">
-                        {moodEmoji(entry.mood)}
-                      </span>
+                      <MoodFace value={entry.mood} size={38} animate={false} />
                       <div>
                         <strong>{moodLabel(entry.mood)}</strong> <span className="muted small">at {formatTime(entry.loggedAt)}</span>
                         {entry.tags.length ? (

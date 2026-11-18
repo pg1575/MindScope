@@ -30,6 +30,8 @@ describe("Dashboard and recommendations (FR-5)", () => {
     const res = await agent.get("/api/dashboard?days=7&tz=Asia/Kolkata");
     assert.equal(res.status, 200);
     assert.equal(res.body.mood.daily.length, 7);
+    assert.equal(res.body.mood.calendar.length, 84, "12-week calendar is always included");
+    assert.equal(res.body.mood.calendar.at(-1).average, 3);
     assert.equal(res.body.mood.entries, 4);
     assert.deepEqual(res.body.mood.distribution, [0, 1, 1, 1, 1]);
     assert.equal(res.body.mood.average, 3.5);

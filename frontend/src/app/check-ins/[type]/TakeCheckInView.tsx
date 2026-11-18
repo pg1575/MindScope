@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorState, Loading, MarginNote } from "@/components/ui/Basics";
 import { api, ApiError } from "@/lib/api";
+import { plural } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { AssessmentDefinition, ResultView } from "@/lib/types";
 import styles from "../checkins.module.css";
@@ -12,20 +13,57 @@ import styles from "../checkins.module.css";
 export function TakeCheckInView({ type }: { type: string }) {
   const router = useRouter();
   const { data, error, loading } = useApi<{ assessment: AssessmentDefinition }>(`/assessments/${encodeURIComponent(type)}`);
+  const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const legendRef = useRef<HTMLLegendElement>(null);
   const advanceTimer = useRef<number | null>(null);
-
   const def = data?.assessment;
+
   useEffect(() => {
     if (def) setAnswers(Array(def.questions.length).fill(null));
   }, [def]);
-  useEffect(() => () => {
-    if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
+  useEffect(
+    () => () => {
+      if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
+    },
+    [],
+  );
+
+  const goTo = useCallback((next: number) => {
+    setIndex(next);
+    window.requestAnimationFrame(() => legendRef.current?.focus());
   }, []);
+
+  const choose = useCallback(
+    (value: number) => {
+      if (!def) return;
+      setAnswers((current) => current.map((a, i) => (i === index ? value : a)));
+      if (index < def.questions.length - 1) {
+        if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
+        advanceTimer.current = window.setTimeout(() => goTo(index + 1), 320);
+      }
+    },
+    [def, index, goTo],
+  );
+
+  // Number keys answer the current question (1 = first option).
+  useEffect(() => {
+    if (!started || !def) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const n = Number(event.key);
+      const options = def.questions[index].options;
+      if (Number.isInteger(n) && n >= 1 && n <= options.length) {
+        event.preventDefault();
+        choose(options[n - 1].value);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [started, def, index, choose]);
 
   if (loading) return <div className="page"><Loading label="Loading questions…" /></div>;
   if (error || !def) {
@@ -41,21 +79,7 @@ export function TakeCheckInView({ type }: { type: string }) {
 
   const total = def.questions.length;
   const question = def.questions[index];
-  const answered = answers.filter((a) => a !== null).length;
   const isLast = index === total - 1;
-
-  const goTo = (next: number) => {
-    setIndex(next);
-    window.requestAnimationFrame(() => legendRef.current?.focus());
-  };
-
-  const choose = (value: number) => {
-    setAnswers((current) => current.map((a, i) => (i === index ? value : a)));
-    if (!isLast) {
-      if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
-      advanceTimer.current = window.setTimeout(() => goTo(index + 1), 280);
-    }
-  };
 
   const submit = async () => {
     const firstMissing = answers.findIndex((a) => a === null);
@@ -75,30 +99,67 @@ export function TakeCheckInView({ type }: { type: string }) {
     }
   };
 
+  if (!started) {
+    return (
+      <div className="page">
+        <div className="pageGrid">
+          <MarginNote>Find a quiet minute. There are no right or wrong answers.</MarginNote>
+          <section className={`sheet sheet-ruled ${styles.intro} ${styles.stepper}`} aria-labelledby="intro-title">
+            <p className="muted" style={{ margin: 0 }}>
+              {def.title}
+            </p>
+            <h1 id="intro-title">{def.shortTitle} check-in</h1>
+            <div className={styles.badges}>
+              <span className="badge">{plural(total, "question")}</span>
+              <span className="badge">About {plural(def.minutes, "minute")}</span>
+              <span className="badge">{def.timeframe}</span>
+            </div>
+            <p>{def.description}</p>
+            <p className="muted small">
+              {def.validated
+                ? "A published, widely used questionnaire. Your result is a snapshot for reflection, not a diagnosis."
+                : "Designed for MindScope to show which parts of student life weigh on you most. It isn't a clinical test."}
+            </p>
+            <div className="btn-row">
+              <button type="button" className="btn btn-primary" autoFocus onClick={() => setStarted(true)}>
+                Begin
+              </button>
+              <Link href="/check-ins" className="btn btn-ghost">
+                Not now
+              </Link>
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="page">
       <div className="pageGrid">
-        <MarginNote>There are no right or wrong answers. Go with your first instinct.</MarginNote>
+        <MarginNote>Go with your first instinct. You can go back and change an answer.</MarginNote>
         <div className={styles.stepper}>
-          <p className="muted" style={{ marginBottom: "var(--space-1)" }}>
-            {def.title}
-          </p>
-          <h1 style={{ fontSize: "var(--step-2)" }}>{def.timeframe}</h1>
-          <p className="muted small">{def.instructions}</p>
-          <div className={styles.progress} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answered} aria-label="Questions answered">
-            <div className={styles.progressFill} style={{ width: `${(answered / total) * 100}%` }} />
-          </div>
-
-          <form className="sheet" onSubmit={(event) => event.preventDefault()}>
-            <p className="small muted" aria-live="polite" style={{ marginBottom: "var(--space-2)" }}>
+          <div className={styles.stepHead}>
+            <p className="muted">
+              {def.shortTitle}: {def.timeframe.toLowerCase()}
+            </p>
+            <p className="small muted" aria-live="polite">
               Question {index + 1} of {total}
             </p>
+          </div>
+          <ol className={styles.segments} aria-hidden="true">
+            {def.questions.map((q, i) => (
+              <li key={q.id} data-state={answers[i] !== null && answers[i] !== undefined ? "done" : i === index ? "current" : "todo"} />
+            ))}
+          </ol>
+
+          <form className={`sheet ${styles.card}`} onSubmit={(event) => event.preventDefault()}>
             <fieldset className={styles.question} key={question.id}>
               <legend ref={legendRef} tabIndex={-1}>
                 {question.text}
               </legend>
               <div className={styles.options}>
-                {question.options.map((option) => (
+                {question.options.map((option, i) => (
                   <label key={option.value} className={styles.option}>
                     <input
                       type="radio"
@@ -108,6 +169,7 @@ export function TakeCheckInView({ type }: { type: string }) {
                       onChange={() => choose(option.value)}
                     />
                     {option.label}
+                    <kbd aria-hidden="true">{i + 1}</kbd>
                   </label>
                 ))}
               </div>
@@ -123,9 +185,12 @@ export function TakeCheckInView({ type }: { type: string }) {
               <button type="button" className="btn btn-ghost" onClick={() => goTo(index - 1)} disabled={index === 0}>
                 Back
               </button>
+              <span className={styles.hint}>
+                Press <kbd>1</kbd>–<kbd>{question.options.length}</kbd> to answer
+              </span>
               {isLast ? (
                 <button type="button" className="btn btn-primary" onClick={() => void submit()} disabled={submitting || answers[index] === null}>
-                  {submitting ? "Saving…" : "See my results"}
+                  {submitting ? "Scoring…" : "See my results"}
                 </button>
               ) : (
                 <button type="button" className="btn btn-secondary" onClick={() => goTo(index + 1)} disabled={answers[index] === null}>

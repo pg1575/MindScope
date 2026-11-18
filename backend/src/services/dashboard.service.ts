@@ -10,7 +10,7 @@ const round = (value: number, digits = 2) => Math.round(value * 10 ** digits) / 
 export async function getDashboard(userId: string, options: { days: number; timeZone: string }) {
   const { days, timeZone } = options;
   const now = new Date();
-  const lookback = Math.max(days, 60); // streaks can be longer than the chart range
+  const lookback = Math.max(days, 84); // streaks and the 12-week calendar can reach beyond the chart range
 
   const [latest, moods, checkInCount, moodCount] = await Promise.all([
     latestByType(userId),
@@ -58,6 +58,24 @@ export async function getDashboard(userId: string, options: { days: number; time
     });
   }
 
+  // 12-week calendar (84 days, oldest first), independent of the chart range
+  const allByDay = new Map<string, number[]>();
+  for (const m of moods) {
+    const key = localDateKey(m.loggedAt, timeZone);
+    allByDay.set(key, [...(allByDay.get(key) ?? []), m.mood]);
+  }
+  const calendar: { date: string; average: number | null; count: number }[] = [];
+  for (let offset = 83; offset >= 0; offset -= 1) {
+    const key = localDateKey(daysAgo(offset, now), timeZone);
+    if (calendar.length && calendar[calendar.length - 1].date === key) continue;
+    const values = allByDay.get(key) ?? [];
+    calendar.push({
+      date: key,
+      average: values.length ? round(values.reduce((a, b) => a + b, 0) / values.length, 2) : null,
+      count: values.length,
+    });
+  }
+
   const distribution = [1, 2, 3, 4, 5].map((value) => inRange.filter((m) => m.mood === value).length);
   const tagCounts = new Map<string, number>();
   for (const m of inRange) for (const tag of m.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
@@ -78,6 +96,7 @@ export async function getDashboard(userId: string, options: { days: number; time
       entries: inRange.length,
       average,
       daily,
+      calendar,
       distribution,
       topTags,
       streak,

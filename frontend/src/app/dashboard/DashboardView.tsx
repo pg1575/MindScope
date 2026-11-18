@@ -2,22 +2,35 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { CountUp, RadialRing, Sparkline } from "@/components/charts/Gauges";
+import { MoodCalendar } from "@/components/charts/MoodCalendar";
 import { MoodMixChart, MoodTrendChart, ScoreTrendChart } from "@/components/charts/PersonalCharts";
+import { MoodFace } from "@/components/mood/MoodFace";
+import { MoodPicker, moodLabel } from "@/components/mood/MoodPicker";
 import { SupportCallout } from "@/components/resources/Helplines";
 import { StrategyCard } from "@/components/resources/StrategyCard";
-import { EmptyState, ErrorState, Loading, MarginNote, PageHeader, Segmented } from "@/components/ui/Basics";
+import { EmptyState, ErrorState, Loading, MarginNote, Segmented } from "@/components/ui/Basics";
 import { Icon } from "@/components/ui/Icon";
+import { useToast } from "@/components/ui/Toast";
 import { api, ApiError, browserTimeZone } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { announceMoodLogged, useOnMoodLogged } from "@/lib/events";
 import { greeting, plural, relativeDay } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
+import { localKey, weekday } from "@/lib/moodData";
 import type { AiRecommendations, AssessmentType, Dashboard, Recommendation } from "@/lib/types";
 import styles from "./dashboard.module.css";
 
-const TYPES: { type: AssessmentType; label: string; max: number; reference: { value: number; label: string } }[] = [
-  { type: "who5", label: "Well-being", max: 100, reference: { value: 50, label: "50: common cue to check in" } },
-  { type: "pss10", label: "Perceived stress", max: 40, reference: { value: 27, label: "27+: high reference range" } },
-  { type: "factors", label: "Stress factors", max: 100, reference: { value: 67, label: "67+: high strain" } },
+/** "Good well-being" under the "Well-being" heading reads better as just "Good". */
+function shortBand(label: string): string {
+  const short = label.replace(/\s*(well-being|perceived stress|strain)$/i, "");
+  return short.charAt(0).toUpperCase() + short.slice(1);
+}
+
+const TYPES: { type: AssessmentType; label: string; max: number; higherIsBetter: boolean; reference: { value: number; label: string } }[] = [
+  { type: "who5", label: "Well-being", max: 100, higherIsBetter: true, reference: { value: 50, label: "50: common cue to check in" } },
+  { type: "pss10", label: "Perceived stress", max: 40, higherIsBetter: false, reference: { value: 27, label: "27+: high reference range" } },
+  { type: "factors", label: "Stress factors", max: 100, higherIsBetter: false, reference: { value: 67, label: "67+: high strain" } },
 ];
 
 export function DashboardView() {
@@ -27,12 +40,19 @@ export function DashboardView() {
   const timeZone = useMemo(() => browserTimeZone(), []);
   const dashboard = useApi<Dashboard>(`/dashboard?days=${days}&tz=${encodeURIComponent(timeZone)}`);
   const recommendations = useApi<{ items: Recommendation[] }>("/recommendations");
+  useOnMoodLogged(() => {
+    dashboard.reload();
+    recommendations.reload();
+  });
 
   const data = dashboard.data;
   const firstName = user?.name.split(" ")[0] ?? "";
   const isNew = data && data.totals.checkIns === 0 && data.totals.moodEntries === 0;
   const trendMeta = TYPES.find((t) => t.type === trendType)!;
   const trendPoints = data?.trends[trendType] ?? [];
+  const todayKey = localKey(new Date());
+  const today = data?.mood.calendar.find((d) => d.date === todayKey)?.average ?? null;
+  const longDate = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
   let note = "Small, regular check-ins show the clearest patterns.";
   if (data) {
@@ -44,34 +64,74 @@ export function DashboardView() {
     <div className="page">
       <div className="pageGrid">
         <MarginNote>{note}</MarginNote>
-        <PageHeader
-          title={`${greeting()}${firstName ? `, ${firstName}` : ""}`}
-          intro={`Here's how the last ${days} days look.`}
-          actions={
-            <>
-              <Link href="/mood" className="btn btn-primary">
-                Log mood
-              </Link>
-              <Link href="/check-ins" className="btn btn-secondary">
-                New check-in
-              </Link>
-            </>
-          }
-        />
+        <header className={styles.hello}>
+          <div>
+            <p className={styles.date}>{longDate}</p>
+            <h1>
+              {greeting()}
+              {firstName ? `, ${firstName}` : ""}
+            </h1>
+            <p className="muted">
+              {data
+                ? `${plural(data.totals.moodEntries, "mood")} and ${plural(data.totals.checkIns, "check-in")} so far. Here are the last ${days} days.`
+                : "Loading your notebook…"}
+            </p>
+          </div>
+          <div className="btn-row">
+            <Link href="/check-ins" className="btn btn-primary">
+              New check-in
+            </Link>
+            <Link href="/coping" className="btn btn-secondary">
+              Talk it through
+            </Link>
+          </div>
+        </header>
 
         {dashboard.loading && !data ? <Loading label="Loading your dashboard…" /> : null}
         {dashboard.error ? <ErrorState message={dashboard.error.message} onRetry={dashboard.reload} /> : null}
 
+        {data ? (
+          <div className={styles.topRow}>
+            <TodayCard today={today} />
+            <section className={`sheet ${styles.week}`} aria-labelledby="week-title">
+              <h2 id="week-title" className={styles.cardTitle}>
+                Your week
+              </h2>
+              <ol className={styles.weekDays}>
+                {data.mood.calendar.slice(-7).map((day) => (
+                  <li key={day.date} className={day.date === todayKey ? styles.isToday : undefined}>
+                    {day.average !== null ? (
+                      <MoodFace value={day.average} size={30} animate={false} label={`${weekday(day.date, "long")}: ${moodLabel(day.average)}`} />
+                    ) : (
+                      <span className={styles.noMood} role="img" aria-label={`${weekday(day.date, "long")}: nothing logged`} />
+                    )}
+                    {day.date === todayKey ? "Today" : weekday(day.date)}
+                  </li>
+                ))}
+              </ol>
+              <div className={styles.weekStats}>
+                <div>
+                  <strong>
+                    <CountUp value={data.mood.streak} />
+                  </strong>
+                  <span>day streak</span>
+                </div>
+                <div>
+                  <strong>{data.mood.average !== null ? <CountUp value={data.mood.average} decimals={1} /> : "–"}</strong>
+                  <span>average mood, {days} days</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        ) : null}
+
         {data && isNew ? (
           <section className={`sheet sheet-ruled ${styles.welcome}`} aria-labelledby="welcome-title">
             <h2 id="welcome-title">Your dashboard fills in as you go</h2>
-            <p>Start with a one-minute well-being check-in, or log how you feel right now. Your trends will appear here.</p>
+            <p>Start with the one-minute well-being check-in. Your scores, trends and mood calendar will appear here.</p>
             <div className="btn-row">
               <Link href="/check-ins/who5" className="btn btn-primary">
                 Take the well-being check-in
-              </Link>
-              <Link href="/mood" className="btn btn-secondary">
-                Log your mood
               </Link>
             </div>
           </section>
@@ -80,34 +140,47 @@ export function DashboardView() {
         {data ? (
           <section aria-labelledby="latest-title">
             <h2 id="latest-title">Latest check-ins</h2>
-            <div className={styles.latestGrid}>
-              {TYPES.map(({ type, label }) => {
-                const latest = data.latest[type];
+            <div className={styles.scores}>
+              {TYPES.map((meta) => {
+                const latest = data.latest[meta.type];
                 if (!latest) {
                   return (
-                    <div key={type} className={styles.latest}>
-                      <h3>{label}</h3>
-                      <p className="muted">Not taken yet.</p>
-                      <Link href={`/check-ins/${type}`}>Take it now</Link>
+                    <div key={meta.type} className={styles.score}>
+                      <RadialRing value={0} max={meta.max} tone="neutral" size={84}>
+                        <span className="muted">–</span>
+                      </RadialRing>
+                      <div className={styles.scoreText}>
+                        <h3>{meta.label}</h3>
+                        <span className="small muted">Not taken yet</span>
+                        <Link href={`/check-ins/${meta.type}`}>Take it now</Link>
+                      </div>
                     </div>
                   );
                 }
                 const delta = latest.previousScore === null ? null : latest.score - latest.previousScore;
+                const better = delta === null || delta === 0 ? null : meta.higherIsBetter ? delta > 0 : delta < 0;
                 return (
-                  <div key={type} className={styles.latest}>
-                    <h3>{label}</h3>
-                    <div className={styles.scoreLine}>
-                      <span className={styles.scoreNum}>{latest.score}</span>
-                      <span className="muted">/ {latest.maxScore}</span>
+                  <Link key={meta.type} href={`/check-ins/results/${latest.id}`} className={styles.score}>
+                    <RadialRing value={latest.score} max={latest.maxScore} tone={latest.band.tone} size={84} />
+                    <div className={styles.scoreText}>
+                      <h3>{meta.label}</h3>
+                      <span className={`tone tone-${latest.band.tone}`} title={latest.band.label}>
+                        {shortBand(latest.band.label)}
+                      </span>
+                      {delta === null ? (
+                        <span className="small muted">First result</span>
+                      ) : (
+                        <span className={`delta ${better === null ? "" : better ? "delta-better" : "delta-harder"}`}>
+                          {delta !== 0 ? <Icon name={delta > 0 ? "arrowUp" : "arrowDown"} size={14} /> : null}
+                          {delta === 0 ? "No change" : `${Math.abs(delta)} since last time`}
+                        </span>
+                      )}
                     </div>
-                    <span className={`tone tone-${latest.band.tone}`}>{latest.band.label}</span>
-                    <p className="small muted">
-                      {delta === null
-                        ? `Taken ${relativeDay(latest.createdAt)}`
-                        : `${delta === 0 ? "Same as" : `${Math.abs(delta)} points ${delta > 0 ? "higher" : "lower"} than`} last time, taken ${relativeDay(latest.createdAt)}`}
-                    </p>
-                    <Link href={`/check-ins/results/${latest.id}`}>See result</Link>
-                  </div>
+                    <div className={styles.scoreSpark}>
+                      <span>Taken {relativeDay(latest.createdAt)}</span>
+                      <Sparkline values={data.trends[meta.type].map((p) => p.score)} max={meta.max} />
+                    </div>
+                  </Link>
                 );
               })}
             </div>
@@ -130,8 +203,8 @@ export function DashboardView() {
               />
             </div>
             {data.mood.entries === 0 ? (
-              <EmptyState title="No moods logged in this period" action={{ label: "Log your mood", href: "/mood" }}>
-                Logging takes a few seconds. Your chart appears after the first entry.
+              <EmptyState title="No moods logged in this period" action={{ label: "Open your mood journal", href: "/mood" }}>
+                Use the face buttons above, or the &ldquo;Log mood&rdquo; button at the top of any page.
               </EmptyState>
             ) : (
               <div className={styles.moodGrid}>
@@ -145,10 +218,6 @@ export function DashboardView() {
                       <strong>{data.mood.entries}</strong>
                       <span>{data.mood.entries === 1 ? "entry" : "entries"}</span>
                     </li>
-                    <li>
-                      <strong>{data.mood.streak}</strong>
-                      <span>day streak</span>
-                    </li>
                   </ul>
                   <div className={styles.chartBox}>
                     <MoodTrendChart daily={data.mood.daily} />
@@ -161,12 +230,15 @@ export function DashboardView() {
                   </div>
                   {data.mood.topTags.length ? (
                     <>
-                      <h3 style={{ fontSize: "1rem", marginTop: "var(--space-4)" }}>Most-used tags</h3>
+                      <h3 style={{ fontSize: "1rem", marginTop: "var(--space-4)" }}>What your moods were about</h3>
                       <ul className={styles.tags}>
                         {data.mood.topTags.map((tag) => (
                           <li key={tag.id}>
                             <span>{tag.label}</span>
                             <span className="muted">{plural(tag.count, "time")}</span>
+                            <span className={styles.tagBar} aria-hidden="true">
+                              <span style={{ width: `${(tag.count / data.mood.topTags[0].count) * 100}%` }} />
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -175,6 +247,13 @@ export function DashboardView() {
                 </div>
               </div>
             )}
+            <div className={styles.calendarBlock}>
+              <h3>Last 12 weeks</h3>
+              <div className={styles.calendarRow}>
+                <MoodCalendar days={data.mood.calendar} />
+                <CalendarSummary days={data.mood.calendar} />
+              </div>
+            </div>
           </section>
         ) : null}
 
@@ -182,12 +261,7 @@ export function DashboardView() {
           <section className="sheet" aria-labelledby="trend-title">
             <div className={styles.sectionHead}>
               <h2 id="trend-title">Check-in trends</h2>
-              <Segmented
-                label="Check-in"
-                options={TYPES.map((t) => ({ value: t.type, label: t.label }))}
-                value={trendType}
-                onChange={setTrendType}
-              />
+              <Segmented label="Check-in" options={TYPES.map((t) => ({ value: t.type, label: t.label }))} value={trendType} onChange={setTrendType} />
             </div>
             {trendPoints.length >= 2 ? (
               <div className={styles.chartBox}>
@@ -204,13 +278,81 @@ export function DashboardView() {
           </section>
         ) : null}
 
-        <Suggestions
-          items={recommendations.data?.items ?? []}
-          loading={recommendations.loading}
-          aiEnabled={Boolean(user?.preferences.aiPersonalisation)}
-        />
+        <Suggestions items={recommendations.data?.items ?? []} loading={recommendations.loading} aiEnabled={Boolean(user?.preferences.aiPersonalisation)} />
       </div>
     </div>
+  );
+}
+
+function CalendarSummary({ days }: { days: Dashboard["mood"]["calendar"] }) {
+  const logged = days.filter((d) => d.average !== null);
+  if (!logged.length) return null;
+  const counts = [1, 2, 3, 4, 5].map((v) => logged.filter((d) => Math.round(d.average ?? 0) === v).length);
+  const common = counts.indexOf(Math.max(...counts)) + 1;
+  const byWeekday = new Map<string, number[]>();
+  for (const d of logged) byWeekday.set(weekday(d.date, "long"), [...(byWeekday.get(weekday(d.date, "long")) ?? []), d.average ?? 0]);
+  const brightest = [...byWeekday.entries()]
+    .filter(([, values]) => values.length >= 2)
+    .map(([day, values]) => ({ day, average: values.reduce((a, b) => a + b, 0) / values.length }))
+    .sort((a, b) => b.average - a.average)[0];
+  return (
+    <ul className={styles.calStats}>
+      <li>
+        <strong>
+          <CountUp value={logged.length} />
+        </strong>
+        <span>of {days.length} days logged</span>
+      </li>
+      <li>
+        <MoodFace value={common} size={34} animate={false} />
+        <span>
+          Most common: <strong className={styles.inlineStrong}>{moodLabel(common)}</strong>
+        </span>
+      </li>
+      {brightest ? (
+        <li>
+          <MoodFace value={brightest.average} size={34} animate={false} />
+          <span>
+            Brightest day: <strong className={styles.inlineStrong}>{brightest.day}s</strong> ({brightest.average.toFixed(1)})
+          </span>
+        </li>
+      ) : null}
+    </ul>
+  );
+}
+
+function TodayCard({ today }: { today: number | null }) {
+  const toast = useToast();
+  const [preview, setPreview] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const log = async (value: number) => {
+    setSaving(true);
+    try {
+      await api("/moods", { body: { mood: value } });
+      toast(`Logged as ${moodLabel(value)}`);
+      announceMoodLogged();
+    } catch (error) {
+      toast(error instanceof ApiError ? error.message : "Couldn't log your mood.");
+    } finally {
+      setSaving(false);
+    }
+  };
+  const shown = preview ?? today ?? 3;
+  return (
+    <section className={`sheet sheet-ruled ${styles.today}`} aria-labelledby="today-title">
+      <div className={styles.todayFace}>
+        <MoodFace value={shown} size={112} blink label={today !== null ? `Today's mood: ${moodLabel(today)}` : undefined} />
+      </div>
+      <div>
+        <h2 id="today-title" className={styles.todayTitle}>
+          {today !== null ? `Today: ${moodLabel(today).toLowerCase()}` : "How are you today?"}
+        </h2>
+        <p className="muted small">
+          {today !== null ? "Feelings shift during the day. Log again whenever you like." : "One tap logs it. Add tags and notes in your journal."}
+        </p>
+        <MoodPicker size="compact" value={null} onChange={(v) => void log(v)} onPreview={setPreview} selectOnArrow={false} disabled={saving} label="Log how you feel today" />
+      </div>
+    </section>
   );
 }
 
@@ -248,7 +390,7 @@ function Suggestions({ items, loading, aiEnabled }: { items: Recommendation[]; l
       </div>
 
       {ai ? (
-        <div className={styles.aiBox} aria-live="polite">
+        <div className={`${styles.aiBox} fade-up`} aria-live="polite">
           <p>{ai.summary}</p>
           <ol>
             {ai.suggestions.map((s) => (
@@ -269,7 +411,7 @@ function Suggestions({ items, loading, aiEnabled }: { items: Recommendation[]; l
       ) : null}
       {aiError ? <p className="notice">{aiError}</p> : null}
 
-      {loading ? <Loading label="Loading suggestions…" /> : null}
+      {loading && !items.length ? <Loading label="Loading suggestions…" /> : null}
       <ol className={styles.recs}>
         {items.map((item) => (
           <li key={item.id} className={styles.rec}>

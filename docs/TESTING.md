@@ -8,7 +8,7 @@ Covers Objective 7 of the Milestone-1 report ("test the application's functional
 |---|---|---|---|---|
 | Backend unit and API tests | Node test runner, supertest, in-memory MongoDB | `backend/tests/` | 57 | `npm test` |
 | Data-pipeline tests | pytest | `data-science/tests/` | 16 | `cd data-science && python -m pytest` |
-| End-to-end checks | Playwright (Chromium), manual checklist | Section 4 and 5 | 9 flows + 28 manual cases | By hand before each demo |
+| End-to-end checks | Playwright (Chromium), manual checklist | Section 4 and 5 | 15 flows + 31 manual cases | By hand before each demo |
 | Usability study | 5 students, think-aloud | Section 7 | 6 tasks | Once, before the final report |
 
 All automated tests passed on 18 November 2026 (57 backend, 16 pipeline).
@@ -45,7 +45,7 @@ The backend tests never call the real Gemini API: they swap in a fake client (`t
 
 ## 4. End-to-end checks already run
 
-Run with Playwright on 18 November 2026 against a production build, real MongoDB and the live Gemini API, at 1366×900 (light) and 390×844 (dark, touch).
+Run with Playwright on 18 November 2026 (again after the interface redesign) against a production build, real MongoDB and the live Gemini API, at 1366×900 (light) and 390×844 (dark, touch).
 
 | Flow | Result |
 |---|---|
@@ -57,6 +57,12 @@ Run with Playwright on 18 November 2026 against a production build, real MongoDB
 | Coping assistant prompt → live Gemini reply (primary timed out; fallback answered) | Pass |
 | Crisis message → crisis card with tap-to-call numbers, no AI call (15 ms response) | Pass |
 | "Personalise with AI" while Gemini was overloaded → friendly "busy" message, regular suggestions still shown | Pass (handled gracefully) |
+| Hover a mood on the landing page → the big face morphs and the label changes | Pass |
+| Header "Log mood" → pick a face → "Logged as …"; the dashboard's mood count goes up by one without reloading | Pass |
+| WHO-5 answered entirely with number keys (3, 2, 2, 2, 2) → score 76 | Pass |
+| Coping reply → follow-up chips appear ("Make it shorter", …) | Pass |
+| Box breathing (dot travels round the square) and longer out-breath (orb grows) run | Pass |
+| Settings AI switch toggles on → off → on | Pass |
 | Every page on desktop and mobile → console errors and failed requests | 0 after fixes |
 
 Bugs found by these runs and fixed: a 404 from `router.refresh()` after login, console 401 noise for signed-out visitors (fixed with `/api/auth/session`), and the mobile-menu highlight spanning the full width.
@@ -95,6 +101,9 @@ Fill in the last column before each demo. Use a fresh account unless the case sa
 | M-26 | NFR-3 | Phone (360 px), tablet, desktop; light and dark mode | No sideways scrolling except inside tables; readable in both themes | |
 | M-27 | NFR-7 | Repeat M-01, M-06, M-15 in Chrome, Edge, Firefox and Safari | Same behaviour everywhere | |
 | M-28 | NFR-1 | DevTools Network tab on each main page | Pages load in about 3 s or less; API calls under 2 s (AI calls excepted) | |
+| M-29 | FR-3 | Open the dashboard, then use the header's "Log mood" button | Mood logged in one tap; the dashboard updates without a reload | |
+| M-30 | NFR-3 | Take a check-in using only the number keys | Each key answers and moves on; Back still works | |
+| M-31 | NFR-3 | Turn on the OS "reduce motion" setting; open the dashboard, a result page and the landing page | Rings, needle, counters and the face appear in their final state without animating | |
 
 Security spot checks: in DevTools > Application > Cookies, `ms_session` should be HttpOnly and SameSite=Lax (and Secure in production). Changing a result id in the URL to another student's id must show "We couldn't find that check-in result."
 

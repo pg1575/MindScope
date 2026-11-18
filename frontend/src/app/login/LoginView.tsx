@@ -7,6 +7,7 @@ import { MarginNote, PasswordField, TextField } from "@/components/ui/Basics";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { User } from "@/lib/types";
+import { JournalPreview } from "@/components/auth/JournalPreview";
 import styles from "../home.module.css";
 
 /** Only allow redirects to pages on this site. */
@@ -88,6 +89,7 @@ export function LoginView() {
             </p>
           </section>
           <aside className={styles.authAside}>
+            <JournalPreview />
             <h2>Need to talk to someone now?</h2>
             <p>
               You don&apos;t need an account for support. Tele-MANAS is free and open 24×7: <a href="tel:14416">14416</a>.

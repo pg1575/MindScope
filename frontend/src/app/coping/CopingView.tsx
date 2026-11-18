@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Markdown } from "@/components/coping/Markdown";
+import { MoodFace } from "@/components/mood/MoodFace";
+import { BreathingExercise } from "@/components/resources/Exercises";
 import { StrategyCard } from "@/components/resources/StrategyCard";
 import { MarginNote, PageHeader } from "@/components/ui/Basics";
 import { Icon } from "@/components/ui/Icon";
@@ -31,6 +33,8 @@ const PROMPTS = [
   "Help me calm down right now",
 ];
 
+const FOLLOW_UPS = ["Make it shorter", "Give me a 5-minute version", "Something I can do tonight", "Why would this help?"];
+
 const MAX = 1000;
 
 export function CopingView() {
@@ -44,6 +48,7 @@ export function CopingView() {
   const [usePersonal, setUsePersonal] = useState(true);
   const logRef = useRef<HTMLDivElement>(null);
   const aiConsent = Boolean(user?.preferences.aiPersonalisation);
+  const lastReply = [...messages].reverse().find((m) => m.role === "assistant")?.reply;
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
@@ -119,6 +124,7 @@ export function CopingView() {
             <div ref={logRef} className={styles.log} role="log" aria-live="polite" aria-relevant="additions">
               {messages.length === 0 ? (
                 <div className={styles.intro}>
+                  <MoodFace value={4} size={64} blink />
                   <h2>What would help right now?</h2>
                   <p className="muted">Pick a starting point or type your own. In a crisis, call Tele-MANAS on 14416 or 112.</p>
                   <div className="chips">
@@ -133,7 +139,7 @@ export function CopingView() {
 
               {messages.map((message) =>
                 message.role === "user" ? (
-                  <div key={message.id} className={`${styles.message} ${styles.user}`}>
+                  <div key={message.id} className={`${styles.message} ${styles.user} fade-up`}>
                     <span className="visually-hidden">You said: </span>
                     {message.text}
                   </div>
@@ -142,9 +148,25 @@ export function CopingView() {
                 ),
               )}
 
+              {!busy && lastReply?.type === "ai" ? (
+                <div className={`chip-row ${styles.followUps}`} aria-label="Follow-up ideas">
+                  {FOLLOW_UPS.map((text) => (
+                    <button key={text} type="button" className="chip" onClick={() => void send(text)}>
+                      {text}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+
               {busy ? (
                 <div className={styles.thinking} role="status">
-                  <span className="spinner" aria-hidden="true" /> Thinking about some ideas…
+                  <MoodFace value={3.8} size={30} blink />
+                  <span className={styles.dots} aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="visually-hidden">Thinking about some ideas</span>
                 </div>
               ) : null}
             </div>
@@ -203,7 +225,15 @@ export function CopingView() {
             </form>
           </section>
 
-          <aside className={`sheet ${styles.saved}`} aria-labelledby="saved-title">
+          <aside className={styles.side}>
+            <section className={`sheet ${styles.calm}`} aria-labelledby="calm-title">
+              <h2 id="calm-title">Need a minute first?</h2>
+              <p className="small muted" style={{ margin: 0 }}>
+                Breathe in for 4, out for 6. Your heart rate follows your breath.
+              </p>
+              <BreathingExercise pattern="breathing-exhale" compact />
+            </section>
+            <section className={`sheet ${styles.saved}`} aria-labelledby="saved-title">
             <h2 id="saved-title">Saved strategies</h2>
             {saved.data && !saved.data.items.length ? (
               <p className="small muted">Save replies or strategies you want to come back to. Conversations themselves aren&apos;t stored.</p>
@@ -223,6 +253,7 @@ export function CopingView() {
                 </div>
               </div>
             ))}
+            </section>
           </aside>
         </div>
       </div>
@@ -231,6 +262,18 @@ export function CopingView() {
 }
 
 function AssistantMessage({ message, onSave }: { message: Message; onSave: () => void }) {
+  const reply = message.reply!;
+  return (
+    <div className={`${styles.assistantRow} fade-up`}>
+      <span className={styles.avatar} aria-hidden="true">
+        <MoodFace value={reply.type === "crisis" ? 2.6 : 4} size={30} animate={false} />
+      </span>
+      <AssistantBody message={message} onSave={onSave} />
+    </div>
+  );
+}
+
+function AssistantBody({ message, onSave }: { message: Message; onSave: () => void }) {
   const reply = message.reply!;
   if (reply.type === "crisis") {
     return (

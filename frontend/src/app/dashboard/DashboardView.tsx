@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CountUp, RadialRing, Sparkline } from "@/components/charts/Gauges";
 import { MoodCalendar } from "@/components/charts/MoodCalendar";
-import { MoodMixChart, MoodTrendChart, ScoreTrendChart } from "@/components/charts/PersonalCharts";
+import { MoodMixChart, MoodTrendChart, ScoreTrendChart } from "@/components/charts/LazyCharts";
 import { MoodFace } from "@/components/mood/MoodFace";
 import { MoodPicker, moodLabel } from "@/components/mood/MoodPicker";
 import { SupportCallout } from "@/components/resources/Helplines";
@@ -18,7 +18,7 @@ import { announceMoodLogged, useOnMoodLogged } from "@/lib/events";
 import { greeting, plural, relativeDay } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import { localKey, weekday } from "@/lib/moodData";
-import type { AiRecommendations, AssessmentType, Dashboard, Recommendation } from "@/lib/types";
+import type { AiRecommendations, AssessmentType, Dashboard, Recommendation, SupportPlan } from "@/lib/types";
 import styles from "./dashboard.module.css";
 
 /** "Good well-being" under the "Well-being" heading reads better as just "Good". */
@@ -124,6 +124,8 @@ export function DashboardView() {
             </section>
           </div>
         ) : null}
+
+        {data ? <GettingStarted data={data} /> : null}
 
         {data && isNew ? (
           <section className={`sheet sheet-ruled ${styles.welcome}`} aria-labelledby="welcome-title">
@@ -257,6 +259,8 @@ export function DashboardView() {
           </section>
         ) : null}
 
+        {data ? <Patterns patterns={data.mood.patterns} /> : null}
+
         {data ? (
           <section className="sheet" aria-labelledby="trend-title">
             <div className={styles.sectionHead}>
@@ -281,6 +285,129 @@ export function DashboardView() {
         <Suggestions items={recommendations.data?.items ?? []} loading={recommendations.loading} aiEnabled={Boolean(user?.preferences.aiPersonalisation)} />
       </div>
     </div>
+  );
+}
+
+const CHECKLIST_HIDDEN = "ms-checklist-hidden";
+export const INSIGHTS_VISITED = "ms-visited-insights";
+
+/** First-week checklist (engagement with mental-health apps drops fastest in week one). */
+function GettingStarted({ data }: { data: Dashboard }) {
+  const plan = useApi<{ plan: SupportPlan }>("/support-plan");
+  const [hidden, setHidden] = useState(true);
+  const [visitedInsights, setVisitedInsights] = useState(false);
+  useEffect(() => {
+    try {
+      setHidden(localStorage.getItem(CHECKLIST_HIDDEN) === "1");
+      setVisitedInsights(localStorage.getItem(INSIGHTS_VISITED) === "1");
+    } catch {
+      setHidden(false);
+    }
+  }, []);
+  const p = plan.data?.plan;
+  const hasPlan = Boolean(p && [p.warningSigns, p.copingSteps, p.distractions, p.contacts, p.reasons].some((list) => list.length));
+  const steps = [
+    { label: "Log your first mood", href: "/mood", done: data.totals.moodEntries > 0 },
+    { label: "Take the well-being check-in", href: "/check-ins/who5", done: Boolean(data.latest.who5) },
+    { label: "Find what's weighing on you", href: "/check-ins/factors", done: Boolean(data.latest.factors) },
+    { label: "Make your support plan", href: "/support-plan", done: hasPlan },
+    { label: "See what 1,100 students' answers show", href: "/insights", done: visitedInsights },
+  ];
+  const done = steps.filter((step) => step.done).length;
+  if (hidden || plan.loading || done === steps.length) return null;
+  return (
+    <section className={`sheet ${styles.checklist}`} aria-labelledby="start-title">
+      <RadialRing value={done} max={steps.length} tone="positive" size={76}>
+        <span>
+          <span className={styles.checkCount}>{done}</span>
+          <span className={styles.checkOf}>of {steps.length}</span>
+        </span>
+      </RadialRing>
+      <div>
+        <div className={styles.sectionHead} style={{ marginBottom: "var(--space-2)" }}>
+          <h2 id="start-title" className={styles.cardTitle}>
+            Getting started
+          </h2>
+          <button
+            type="button"
+            className="btn btn-ghost btn-small"
+            onClick={() => {
+              setHidden(true);
+              try {
+                localStorage.setItem(CHECKLIST_HIDDEN, "1");
+              } catch {
+                /* ignore */
+              }
+            }}
+          >
+            Hide
+          </button>
+        </div>
+        <ol className={styles.checkSteps}>
+          {steps.map((step) => (
+            <li key={step.href} data-done={step.done}>
+              <span className={styles.checkMark} aria-hidden="true">
+                {step.done ? <Icon name="check" size={14} /> : null}
+              </span>
+              {step.done ? (
+                <span>
+                  <span className="visually-hidden">Done: </span>
+                  {step.label}
+                </span>
+              ) : (
+                <Link href={step.href}>{step.label}</Link>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/** Personal analytics from the student's own tags. Kept separate from the public dataset (G3). */
+function Patterns({ patterns }: { patterns: Dashboard["mood"]["patterns"] }) {
+  return (
+    <section className={`sheet sheet-ruled ${styles.patterns}`} aria-labelledby="patterns-title">
+      <h2 id="patterns-title">Patterns in your journal</h2>
+      {patterns.length ? (
+        <ul className={styles.patternList}>
+          {patterns.map((p) => {
+            const lifts = p.difference > 0;
+            return (
+              <li key={p.tag}>
+                <MoodFace value={p.avgWith} size={40} animate={false} />
+                <div>
+                  <p className={styles.patternTitle}>
+                    {p.label}
+                    <span className={`delta ${lifts ? "delta-better" : "delta-harder"}`}>
+                      <Icon name={lifts ? "arrowUp" : "arrowDown"} size={14} />
+                      {Math.abs(p.difference).toFixed(1)} {lifts ? "higher" : "lower"}
+                    </span>
+                  </p>
+                  <p className="small muted">
+                    On days you tagged {p.label.toLowerCase()} ({plural(p.count, "entry")}), your mood averaged{" "}
+                    <strong>{p.avgWith.toFixed(1)}</strong>, compared with {p.avgWithout.toFixed(1)} on other days.
+                  </p>
+                  <div className={styles.compare} aria-hidden="true">
+                    <span style={{ width: `${(p.avgWith / 5) * 100}%` }} data-kind={lifts ? "better" : "harder"} />
+                    <span style={{ width: `${(p.avgWithout / 5) * 100}%` }} />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="muted">
+          Add tags when you log moods (Exams, Friends, Sleep…). After a few entries, this shows what tends to lift or weigh on
+          your mood.
+        </p>
+      )}
+      <p className="small muted" style={{ margin: 0 }}>
+        Based only on your own entries from the last 12 weeks. Patterns show what tends to go together, not what causes what.
+      </p>
+    </section>
   );
 }
 

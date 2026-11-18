@@ -15,6 +15,7 @@ import { buildPersonalContext } from "./ai/context";
 import { RECOMMENDATION_SCHEMA, RECOMMENDATION_SYSTEM_PROMPT } from "./ai/prompts";
 import { latestByType } from "./assessment.service";
 import { getAssociation } from "./insights.service";
+import { hasPlan } from "./supportPlan.service";
 import { StrategyDTO, strategiesFor } from "./strategyDto";
 
 export interface Recommendation {
@@ -118,6 +119,17 @@ export async function getRecommendations(userId: string) {
       reason: `Your average went from ${average(weekBefore).toFixed(1)} to ${average(lastWeek).toFixed(1)} out of 5.`,
       priority: 2,
       strategies: strategiesFor(["self-compassion", "sleep-wind-down"]),
+    });
+  }
+
+  if (items.some((item) => item.showSupport) && !(await hasPlan(userId))) {
+    items.push({
+      id: "support-plan",
+      title: "Make a plan for tough moments",
+      reason: "Writing down your warning signs, what helps and who to call makes them easier to reach for when things feel heavy.",
+      priority: 2,
+      strategies: [],
+      action: { label: "Create your support plan", href: "/support-plan" },
     });
   }
 

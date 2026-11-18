@@ -6,12 +6,14 @@ Covers Objective 7 of the Milestone-1 report ("test the application's functional
 
 | Level | Tool | Where | Count | Run |
 |---|---|---|---|---|
-| Backend unit and API tests | Node test runner, supertest, in-memory MongoDB | `backend/tests/` | 57 | `npm test` |
+| Backend unit and API tests | Node test runner, supertest, in-memory MongoDB | `backend/tests/` | 63 | `npm test` |
 | Data-pipeline tests | pytest | `data-science/tests/` | 16 | `cd data-science && python -m pytest` |
-| End-to-end checks | Playwright (Chromium), manual checklist | Section 4 and 5 | 15 flows + 31 manual cases | By hand before each demo |
+| End-to-end + accessibility (automated) | Playwright + axe-core | `e2e/tests/` | 13 (desktop and mobile) | `cd e2e && npm test` |
+| End-to-end checks (manual) | Browser, manual checklist | Sections 4 and 5 | 15 flows + 33 manual cases | By hand before each demo |
+| Performance and quality | Lighthouse | Section 4 | 3 key pages | Chrome DevTools > Lighthouse |
 | Usability study | 5 students, think-aloud | Section 7 | 6 tasks | Once, before the final report |
 
-All automated tests passed on 18 November 2026 (57 backend, 16 pipeline).
+All automated tests passed on 18 November 2026 (63 backend, 16 pipeline, 13 end-to-end). axe-core: 0 WCAG 2.2 AA violations across 16 page states. Lighthouse: accessibility, best practices and SEO all 100.
 
 ## 2. Running the automated tests
 
@@ -40,6 +42,7 @@ The backend tests never call the real Gemini API: they swap in a fake client (`t
 | `insights.test.ts` | FR-4, NFR-6 | 503 with guidance before import; import and serve; served numbers identical to `insights.json`; malformed files rejected; associations phrased as dataset patterns |
 | `users.test.ts` | NFR-2 | Profile and preference updates; password change needs the current password; export contains everything except the hash; account deletion removes every personal record |
 | `security.test.ts` | NFR-2, NFR-5 | NoSQL operator injection blocked; JSON-only bodies; clear errors for malformed JSON and unknown routes; security headers; login rate limit; 100 kB body cap |
+| `supportPlan.test.ts` | FR-6, NFR-2 | Empty plan, save and reload, validation (section and contact limits, phone characters, unknown fields), privacy between students, included in export, removed with the account, suggested when support is flagged |
 | `resources.test.ts` | FR-6 | Resources served publicly; frontend and backend helpline files identical; no pain- or shock-based coping techniques; anonymous click counter ignores unknown ids |
 | `test_pipeline.py` | FR-4, NFR-6 | Dataset matches the report (1,100 × 21, no missing or duplicate rows, 373/358/369, every Figure 4.4 cell); every exported number equals an independent pandas recalculation; validation rejects missing values, unknown stress levels and missing columns; duplicates are reported and removed |
 
@@ -64,6 +67,18 @@ Run with Playwright on 18 November 2026 (again after the interface redesign) aga
 | Box breathing (dot travels round the square) and longer out-breath (orb grows) run | Pass |
 | Settings AI switch toggles on → off → on | Pass |
 | Every page on desktop and mobile → console errors and failed requests | 0 after fixes |
+
+### Automated suite (`e2e/`) and audits
+
+| Check | Result (18 Nov 2026) |
+|---|---|
+| `journeys.spec.ts`: sign-up from a mood, one-tap log, keyboard check-in (score 100), journal edit/delete, support-plan autosave | 5/5 pass |
+| `safety.spec.ts`: helplines without an account, private-page redirects, crisis card with no AI reply, offline helplines page | 4/4 pass |
+| `accessibility.spec.ts`: axe-core WCAG 2.2 AA, public and signed-in pages, desktop and mobile | 4/4 pass (0 violations) |
+| Content-Security-Policy: console violations on every page | 0 |
+| Lighthouse (mobile simulation): landing / Insights / Help | Performance 75 / 73 / 81; accessibility, best practices and SEO 100 on all three; largest paint ≈ 1 s; layout shift ≈ 0 |
+
+The mobile accessibility scan caught two real issues that the desktop scan missed, now fixed. Some heatmap cells had text contrast below 4.5:1. And when tables, the calendar or the heatmap scrolled sideways on a phone, keyboard users couldn't reach them.
 
 Bugs found by these runs and fixed: a 404 from `router.refresh()` after login, console 401 noise for signed-out visitors (fixed with `/api/auth/session`), and the mobile-menu highlight spanning the full width.
 
@@ -104,6 +119,8 @@ Fill in the last column before each demo. Use a fresh account unless the case sa
 | M-29 | FR-3 | Open the dashboard, then use the header's "Log mood" button | Mood logged in one tap; the dashboard updates without a reload | |
 | M-30 | NFR-3 | Take a check-in using only the number keys | Each key answers and moves on; Back still works | |
 | M-31 | NFR-3 | Turn on the OS "reduce motion" setting; open the dashboard, a result page and the landing page | Rings, needle, counters and the face appear in their final state without animating | |
+| M-32 | FR-6 | Fill in the support plan, reload, then print it (Ctrl/Cmd+P) | Items saved automatically; the printout shows only the plan, without buttons or navigation | |
+| M-33 | FR-6 | Production build: open MindScope once, turn on airplane mode, open another page | The offline page lists the helplines with tap-to-call links | |
 
 Security spot checks: in DevTools > Application > Cookies, `ms_session` should be HttpOnly and SameSite=Lax (and Secure in production). Changing a result id in the URL to another student's id must show "We couldn't find that check-in result."
 

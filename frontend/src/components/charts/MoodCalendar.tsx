@@ -28,7 +28,7 @@ export function MoodCalendar({ days }: { days: DayAverage[] }) {
   }
 
   return (
-    <div className={styles.calendar}>
+    <div className={styles.calendar} tabIndex={0} role="region" aria-label="Mood calendar, last 12 weeks">
       <p className="visually-hidden">
         Mood calendar: moods logged on {logged.length} of the last {days.length} days
         {average ? `, averaging ${average.toFixed(1)} out of 5` : ""}.

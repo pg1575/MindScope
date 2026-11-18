@@ -38,7 +38,9 @@ export function greeting(): string {
   return "Good evening";
 }
 
-/** "1 minute", "3 minutes" */
+/** "1 minute", "3 minutes", "1 entry", "5 entries" */
 export function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
+  if (count === 1) return `${count} ${word}`;
+  const many = /[^aeiou]y$/i.test(word) ? `${word.slice(0, -1)}ies` : `${word}s`;
+  return `${count} ${many}`;
 }

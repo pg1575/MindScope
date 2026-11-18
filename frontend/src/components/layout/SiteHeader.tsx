@@ -95,6 +95,7 @@ export function SiteHeader() {
               </button>
               {menuOpen ? (
                 <div className={styles.menu}>
+                  <Link href="/support-plan">My support plan</Link>
                   <Link href="/settings">Settings and privacy</Link>
                   <Link href="/feedback">Give feedback</Link>
                   <button type="button" onClick={() => void logout()}>
@@ -137,6 +138,9 @@ export function SiteHeader() {
           ))}
           {status === "authenticated" ? (
             <>
+              <Link href="/support-plan" className={styles.navLink}>
+                My support plan
+              </Link>
               <Link href="/settings" className={styles.navLink}>
                 Settings and privacy
               </Link>

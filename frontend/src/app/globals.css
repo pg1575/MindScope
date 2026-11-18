@@ -863,3 +863,27 @@ kbd,
   background: var(--attention-tint);
   color: var(--attention);
 }
+
+/* ---------- Print (support plan, results) ---------- */
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+  header,
+  footer,
+  .skip-link,
+  .marginNote,
+  .noPrint {
+    display: none !important;
+  }
+  .pageGrid::before {
+    display: none;
+  }
+  .sheet {
+    box-shadow: none;
+    border-color: #999;
+    background: #fff;
+  }
+}

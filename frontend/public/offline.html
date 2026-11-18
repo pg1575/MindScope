@@ -1,0 +1,69 @@
+<!doctype html>
+<!--
+  MindScope offline page, served by /sw.js when there's no connection.
+  Generated from frontend/src/content/helplines.json; backend/tests/resources.test.ts
+  checks that every helpline number appears here. Self-contained on purpose (no app assets).
+-->
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1b2a57" />
+  <title>You're offline | MindScope</title>
+  <style>
+    :root { color-scheme: light dark; --paper: #f5f7fc; --sheet: #fff; --ink: #1b2a57; --soft: #46557f; --rule: #cfd8ee; --support: #8e3b4a; --tint: #f8e7ea; }
+    @media (prefers-color-scheme: dark) { :root { --paper: #0e1530; --sheet: #151e3f; --ink: #e6ebfa; --soft: #b4bedd; --rule: #27335e; --support: #f1a7b3; --tint: #3a1c25; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+    h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem); line-height: 1.15; margin: 0 0 .75rem; }
+    .lede { color: var(--soft); margin: 0 0 1.75rem; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+    li { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.15rem; }
+    li.primary { border: 2px solid var(--support); background: var(--tint); }
+    h2 { font-size: 1.05rem; margin: 0; }
+    .phone { display: inline-block; font-family: Georgia, serif; font-size: 1.7rem; font-weight: 700; color: var(--ink); margin: .2rem 0; }
+    p { margin: .2rem 0 0; font-size: .92rem; }
+    .retry { margin-top: 2rem; display: inline-block; padding: .65rem 1.2rem; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>You're offline, but help isn't</h1>
+    <p class="lede">MindScope will come back when you reconnect. These numbers work any time, from any phone.</p>
+    <ul>
+    <li class="primary">
+      <h2>Tele-MANAS</h2>
+      <a class="phone" href="tel:14416">14416</a>
+      <p class="alt">Also: <a href="tel:18008914416">1-800-891-4416</a></p>
+      <p>24×7, free, in 20 languages. The national tele-mental health helpline. Trained counsellors listen and can connect you to further care.</p>
+    </li>
+    <li class="primary">
+      <h2>Emergency services</h2>
+      <a class="phone" href="tel:112">112</a>
+      
+      <p>24×7. Call if you or someone else is in immediate danger.</p>
+    </li>
+    <li class="">
+      <h2>Vandrevala Foundation helpline</h2>
+      <a class="phone" href="tel:+919999666555">+91 99996 66555</a>
+      
+      <p>24×7, free. Free mental health support from trained counsellors.</p>
+    </li>
+    <li class="">
+      <h2>iCall</h2>
+      <a class="phone" href="tel:+919152987821">+91 91529 87821</a>
+      
+      <p>Mon–Sat, 8 am–9 pm. Free counselling by phone and email from qualified mental health professionals.</p>
+    </li>
+    <li class="">
+      <h2>National Anti-Ragging Helpline</h2>
+      <a class="phone" href="tel:18001805522">1800-180-5522</a>
+      
+      <p>24×7, toll-free. Report ragging or bullying at any college to a national helpline outside your institution.</p>
+    </li>
+    </ul>
+    <a class="retry" href="/">Try again</a>
+  </main>
+</body>
+</html>

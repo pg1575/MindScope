@@ -41,6 +41,23 @@ describe("Dashboard and recommendations (FR-5)", () => {
     assert.equal(twoDaysAgo.average, 3);
   });
 
+  it("finds personal patterns between tags and mood", async () => {
+    const { agent, user } = await signUp(app);
+    const now = Date.now();
+    const docs = [
+      ...[5, 5, 4].map((mood, i) => ({ user: user.id, mood, tags: ["friends"], loggedAt: new Date(now - i * DAY) })),
+      ...[2, 2, 3].map((mood, i) => ({ user: user.id, mood, tags: ["exams"], loggedAt: new Date(now - (i + 3) * DAY) })),
+    ];
+    await MoodEntry.insertMany(docs);
+    const res = await agent.get("/api/dashboard?days=30&tz=Asia/Kolkata");
+    const friends = res.body.mood.patterns.find((p: { tag: string }) => p.tag === "friends");
+    assert.equal(friends.avgWith, 4.67);
+    assert.equal(friends.avgWithout, 2.33);
+    assert.equal(friends.difference, 2.33);
+    const exams = res.body.mood.patterns.find((p: { tag: string }) => p.tag === "exams");
+    assert.ok(exams.difference < 0);
+  });
+
   it("rejects unknown time zones", async () => {
     const { agent } = await signUp(app);
     assert.equal((await agent.get("/api/dashboard?tz=Mars/Olympus")).status, 400);

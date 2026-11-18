@@ -8,3 +8,5 @@ export type { MoodEntryDocument } from "./MoodEntry";
 export { SavedStrategy } from "./SavedStrategy";
 export { User } from "./User";
 export type { UserDocument } from "./User";
+export { SupportPlan } from "./SupportPlan";
+export type { SupportPlanDocument } from "./SupportPlan";

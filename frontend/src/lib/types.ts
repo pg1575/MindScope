@@ -124,6 +124,8 @@ export interface Dashboard {
     daily: { date: string; average: number | null; count: number }[];
     /** Last 84 days (12 weeks), oldest first, regardless of the selected range. */
     calendar: { date: string; average: number | null; count: number }[];
+    /** How mood differs on days with each tag (own entries only, 3+ entries each way). */
+    patterns: { tag: string; label: string; count: number; avgWith: number; avgWithout: number; difference: number }[];
     distribution: number[];
     topTags: { id: string; label: string; count: number }[];
     streak: number;
@@ -240,4 +242,13 @@ export interface Insights {
   explorer: Record<string, { label: string; values: number[]; counts: number[]; levelCounts: number[][]; levelShares: (number[] | null)[] }>;
   findings: { id: string; title: string; body: string; variables: string[] }[];
   limitations: string[];
+}
+
+export interface SupportPlan {
+  warningSigns: string[];
+  copingSteps: string[];
+  distractions: string[];
+  contacts: { name: string; phone: string }[];
+  reasons: string[];
+  updatedAt: string | null;
 }

@@ -1,0 +1,176 @@
+.intro {
+  --rule-gap: 2.3rem;
+  display: grid;
+  gap: var(--space-3);
+  box-shadow: 6px 6px 0 var(--rule);
+}
+
+.intro p {
+  margin: 0;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  min-height: 1.5rem;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-5);
+  counter-reset: step;
+}
+
+.step {
+  counter-increment: step;
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.step h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.step h2::before {
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 1rem;
+}
+
+.help {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.item {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.35rem 0.4rem 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--rule-strong);
+  background: var(--paper);
+  font-weight: 700;
+}
+
+.remove {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--support-tint);
+  color: var(--support);
+}
+
+.adder {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 560px;
+}
+
+.adder .input {
+  flex: 1;
+}
+
+.contacts {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.contact a {
+  font-family: var(--font-serif);
+  font-weight: 650;
+  font-size: 1.15rem;
+}
+
+.contactAdder {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: var(--space-2);
+  max-width: 640px;
+}
+
+@media (max-width: 560px) {
+  .contactAdder {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pros {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.pro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.pro a {
+  font-family: var(--font-serif);
+  font-weight: 650;
+  font-size: 1.15rem;
+}
+
+.why {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+  .step {
+    break-inside: avoid;
+  }
+}

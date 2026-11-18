@@ -132,3 +132,29 @@ export const feedbackSchema = z.object({
 
 /** MongoDB ids in URLs. Invalid ids are reported as "not found", like missing records. */
 export const objectId = z.string().regex(/^[a-f\d]{24}$/i);
+
+const planItem = z.string().trim().min(1, "Items can't be empty.").max(140, "Keep each item under 140 characters.");
+const planList = z.array(planItem).max(8, "Up to 8 items per section.");
+
+export const supportPlanSchema = z
+  .object({
+    warningSigns: planList.default([]),
+    copingSteps: planList.default([]),
+    distractions: planList.default([]),
+    contacts: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1, "Add a name for each contact.").max(60, "Keep names under 60 characters."),
+          phone: z
+            .string()
+            .trim()
+            .max(20, "Phone numbers can be up to 20 characters.")
+            .regex(/^[+\d\s()-]*$/, "Phone numbers can only contain digits, spaces, +, - and brackets.")
+            .default(""),
+        }),
+      )
+      .max(6, "Up to 6 contacts.")
+      .default([]),
+    reasons: planList.default([]),
+  })
+  .strict();

@@ -1,4 +1,5 @@
-import { AssessmentResult, MoodEntry, SavedStrategy, User } from "../models";
+import { AssessmentResult, MoodEntry, SavedStrategy, SupportPlan, User } from "../models";
+import { getPlan } from "./supportPlan.service";
 import { AppError } from "../utils/AppError";
 import { hashPassword, toPublicUser, verifyPassword } from "./auth.service";
 import { toMoodDTO } from "./mood.service";
@@ -31,10 +32,11 @@ export async function changePassword(userId: string, currentPassword: string, ne
 /** Everything MindScope stores about a student, as one JSON document (data portability). */
 export async function exportData(userId: string) {
   const user = await requireUser(userId);
-  const [results, moods, saved] = await Promise.all([
+  const [results, moods, saved, supportPlan] = await Promise.all([
     AssessmentResult.find({ user: userId }).sort({ createdAt: 1 }),
     MoodEntry.find({ user: userId }).sort({ loggedAt: 1 }),
     SavedStrategy.find({ user: userId }).sort({ createdAt: 1 }),
+    getPlan(userId),
   ]);
   return {
     exportedAt: new Date().toISOString(),
@@ -56,6 +58,7 @@ export async function exportData(userId: string) {
       content: s.content,
       savedAt: (s.get("createdAt") as Date).toISOString(),
     })),
+    supportPlan,
   };
 }
 
@@ -68,6 +71,7 @@ export async function deleteAccount(userId: string, password: string) {
     AssessmentResult.deleteMany({ user: userId }),
     MoodEntry.deleteMany({ user: userId }),
     SavedStrategy.deleteMany({ user: userId }),
+    SupportPlan.deleteMany({ user: userId }),
   ]);
   await User.deleteOne({ _id: userId });
 }

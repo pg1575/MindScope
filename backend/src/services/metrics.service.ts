@@ -14,6 +14,7 @@ export const METRIC_KEYS = {
   copingSafetyResponse: "coping.safety_response",
   aiFallback: "coping.ai_fallback",
   feedbackSubmitted: "feedback.submitted",
+  supportPlanSaved: "support_plan.saved",
 } as const;
 
 export async function increment(key: string): Promise<void> {

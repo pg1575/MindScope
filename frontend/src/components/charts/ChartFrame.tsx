@@ -60,9 +60,9 @@ export function ChartFrame({
   );
 }
 
-export function DataTable({ head, rows, numeric = [] }: { head: string[]; rows: (string | number)[][]; numeric?: number[] }) {
+export function DataTable({ head, rows, numeric = [], label = "Data table" }: { head: string[]; rows: (string | number)[][]; numeric?: number[]; label?: string }) {
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={label}>
       <table className="table">
         <thead>
           <tr>

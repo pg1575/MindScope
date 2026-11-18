@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "@/lib/auth";
 import { HelplineList, HELPLINES_VERIFIED, InternationalHelpline } from "@/components/resources/Helplines";
 import { StrategyCard } from "@/components/resources/StrategyCard";
 import { TrackedLink } from "@/components/resources/TrackedLink";
@@ -12,6 +14,7 @@ import type { ResourcesResponse } from "@/lib/types";
 
 export function ResourcesView() {
   const resources = useApi<ResourcesResponse>("/resources");
+  const { status } = useAuth();
   const [category, setCategory] = useState("all");
   const data = resources.data;
   const strategies = data?.strategies.filter((s) => category === "all" || s.category === category) ?? [];
@@ -28,6 +31,14 @@ export function ResourcesView() {
         <section id="helplines" aria-labelledby="helplines-title">
           <h2 id="helplines-title">Need to talk to someone now?</h2>
           <p className="muted">These services are free. You don&apos;t need an account or a diagnosis to call.</p>
+          <div className="notice notice-success" style={{ marginBottom: "var(--space-5)", display: "flex", flexWrap: "wrap", gap: "var(--space-3)", alignItems: "center", justifyContent: "space-between" }}>
+            <span>
+              <strong>Your support plan:</strong> your own warning signs, what helps and who to call, ready for tough moments.
+            </span>
+            <Link href={status === "authenticated" ? "/support-plan" : "/register"} className="btn btn-secondary btn-small">
+              {status === "authenticated" ? "Open my support plan" : "Sign up to make one"}
+            </Link>
+          </div>
           <HelplineList />
           <div style={{ marginTop: "var(--space-4)" }}>
             <InternationalHelpline />

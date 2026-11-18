@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CssBars } from "@/components/charts/ChartFrame";
 import { CountUp, SemiGauge } from "@/components/charts/Gauges";
-import { FactorRadar } from "@/components/charts/PersonalCharts";
+import { FactorRadar } from "@/components/charts/LazyCharts";
 import { SupportCallout } from "@/components/resources/Helplines";
 import { StrategyCard } from "@/components/resources/StrategyCard";
 import { ErrorState, Loading, MarginNote } from "@/components/ui/Basics";

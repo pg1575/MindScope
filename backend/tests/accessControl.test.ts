@@ -37,6 +37,8 @@ describe("Access control (NFR-2: personal data only for its owner)", () => {
       ["post", "/api/coping/saved"],
       ["delete", `/api/coping/saved/${FAKE_ID}`],
       ["post", "/api/feedback"],
+      ["get", "/api/support-plan"],
+      ["put", "/api/support-plan"],
     ];
     for (const [method, path] of protectedRoutes) {
       const res = await (request(app) as unknown as Record<string, (p: string) => request.Test>)[method](path);

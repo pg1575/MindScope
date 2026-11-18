@@ -30,6 +30,13 @@ describe("Support resources (FR-6)", () => {
     assert.deepEqual(parsed, backendHelplines, "Edit both helplines.json files together");
   });
 
+  it("keeps every helpline number on the offline page", () => {
+    const offline = fs.readFileSync(path.resolve(__dirname, "../../frontend/public/offline.html"), "utf8");
+    for (const line of backendHelplines.helplines) {
+      assert.ok(offline.includes(line.phone), `offline.html is missing ${line.name} (${line.phone})`);
+    }
+  });
+
   it("never suggests painful or shock-based techniques", () => {
     const text = JSON.stringify(STRATEGIES).toLowerCase();
     for (const banned of ["ice", "cold water", "rubber band", "snap"]) {

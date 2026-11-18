@@ -84,6 +84,28 @@ export async function getDashboard(userId: string, options: { days: number; time
     .slice(0, 5)
     .map(([id, count]) => ({ id, label: MOOD_TAGS.find((t) => t.id === id)?.label ?? id, count }));
 
+  // Personal journal patterns: how mood differs on days with each tag (needs 3+ entries each way)
+  const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
+  const patterns = MOOD_TAGS.filter((tag) => tag.id !== "other")
+    .map((tag) => {
+      const withTag = moods.filter((m) => m.tags.includes(tag.id)).map((m) => m.mood);
+      const without = moods.filter((m) => !m.tags.includes(tag.id)).map((m) => m.mood);
+      if (withTag.length < 3 || without.length < 3) return null;
+      const avgWith = mean(withTag);
+      const avgWithout = mean(without);
+      return {
+        tag: tag.id,
+        label: tag.label,
+        count: withTag.length,
+        avgWith: round(avgWith),
+        avgWithout: round(avgWithout),
+        difference: round(avgWith - avgWithout),
+      };
+    })
+    .filter((p): p is NonNullable<typeof p> => p !== null && Math.abs(p.difference) >= 0.3)
+    .sort((a, b) => Math.abs(b.difference) - Math.abs(a.difference))
+    .slice(0, 4);
+
   const average = inRange.length ? round(inRange.reduce((sum, m) => sum + m.mood, 0) / inRange.length, 2) : null;
   const streak = currentStreak(new Set(moods.map((m) => localDateKey(m.loggedAt, timeZone))), timeZone, now);
   const lastMood = moods.length ? moods[moods.length - 1] : null;
@@ -97,6 +119,7 @@ export async function getDashboard(userId: string, options: { days: number; time
       average,
       daily,
       calendar,
+      patterns,
       distribution,
       topTags,
       streak,

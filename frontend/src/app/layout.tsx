@@ -3,8 +3,10 @@ import "@fontsource-variable/literata/wght-italic.css";
 import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/layout/Providers";
+import { ServiceWorkerRegistration } from "@/components/layout/ServiceWorker";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 
@@ -21,7 +23,8 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  await connection(); // dynamic rendering, so every page gets a fresh CSP nonce (see src/proxy.ts)
   return (
     <html lang="en-IN">
       <body>
@@ -32,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <SiteHeader />
           <main id="main">{children}</main>
           <SiteFooter />
+          <ServiceWorkerRegistration />
         </Providers>
       </body>
     </html>

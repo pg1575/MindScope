@@ -10,6 +10,7 @@ import * as assessments from "../controllers/assessments.controller";
 import * as auth from "../controllers/auth.controller";
 import * as misc from "../controllers/misc.controller";
 import * as moods from "../controllers/moods.controller";
+import * as supportPlan from "../controllers/supportPlan.controller";
 import * as users from "../controllers/users.controller";
 import { requireAuth } from "../middleware/auth";
 import type { Limiters } from "../middleware/rateLimiters";
@@ -63,6 +64,10 @@ export function createApiRouter(limits: Limiters): Router {
   api.get("/coping/saved", requireAuth, misc.listSaved);
   api.post("/coping/saved", requireAuth, misc.saveStrategy);
   api.delete("/coping/saved/:id", requireAuth, misc.deleteSaved);
+
+  // Personal support plan for tough moments (private; included in export and deletion)
+  api.get("/support-plan", requireAuth, supportPlan.get);
+  api.put("/support-plan", requireAuth, supportPlan.save);
 
   // Anonymous impact metrics and feedback (SDG measurable impact, usability testing)
   api.post("/metrics/resource-click", limits.publicWrite, misc.resourceClick);

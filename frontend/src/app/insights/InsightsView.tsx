@@ -9,15 +9,24 @@ import {
   Heatmap,
   MeansByLevelChart,
   StressLevelsChart,
-} from "@/components/charts/InsightCharts";
+} from "@/components/charts/LazyCharts";
 import { ErrorState, Loading, Segmented } from "@/components/ui/Basics";
 import { useApi } from "@/lib/hooks";
 import { formatDate, formatR } from "@/lib/format";
 import type { Insights } from "@/lib/types";
 import styles from "./insights.module.css";
 
-export function InsightsView() {
-  const { data, error, loading, reload } = useApi<Insights>("/insights");
+export function InsightsView({ initial = null }: { initial?: Insights | null }) {
+  const fetched = useApi<Insights>(initial ? null : "/insights");
+  const data = initial ?? fetched.data;
+  const { error, loading, reload } = fetched;
+  useEffect(() => {
+    try {
+      localStorage.setItem("ms-visited-insights", "1");
+    } catch {
+      /* private mode: the checklist just won't tick this off */
+    }
+  }, []);
   const [corrCategory, setCorrCategory] = useState("all");
   const [heatmapSet, setHeatmapSet] = useState<"key" | "all">("key");
   const [meansCategory, setMeansCategory] = useState("physiological");
@@ -29,7 +38,7 @@ export function InsightsView() {
     return map;
   }, [data]);
 
-  if (loading) return <div className="page"><Loading label="Loading dataset insights…" /></div>;
+  if (loading && !data) return <div className="page"><Loading label="Loading dataset insights…" /></div>;
   if (error || !data) {
     return (
       <div className="page">
@@ -252,6 +261,7 @@ export function InsightsView() {
           <h2 id="dictionary-title">Data dictionary</h2>
           <p className="muted">Ranges are the values observed in the file. r is the Pearson correlation with stress level.</p>
           <DataTable
+            label="Data dictionary"
             head={["Variable", "Category", "Range", "Mean", "r", "Description"]}
             rows={data.variables.map((v) => [v.label, v.category, `${v.min}–${v.max}`, v.mean.toFixed(2), formatR(v.rWithStress), v.description])}
             numeric={[3, 4]}

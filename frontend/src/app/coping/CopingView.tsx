@@ -291,6 +291,9 @@ function AssistantBody({ message, onSave }: { message: Message; onSave: () => vo
           ))}
         </div>
         <p className="small">{reply.footnote}</p>
+        <Link href="/support-plan" className="btn btn-secondary btn-small">
+          Open my support plan
+        </Link>
       </div>
     );
   }

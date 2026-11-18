@@ -102,12 +102,28 @@ function luminance([r, g, b]: [number, number, number]): number {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
+const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+const LIGHT_TEXT = 1; // luminance of #ffffff
+const DARK_TEXT = luminance([20, 32, 74]); // #14204a
+
+/**
+ * Cell colour shows the strength of r; the text colour is whichever of white or dark
+ * ink contrasts more. If neither reaches WCAG AA (4.5:1), the cell colour is softened
+ * until one does, so every number stays readable in light and dark mode.
+ */
 function cellStyle(theme: ChartTheme, r: number) {
-  const rgb = mix(theme.sheet, r >= 0 ? theme.rPositive : theme.rNegative, Math.min(1, Math.abs(r)));
-  return {
-    background: `rgb(${rgb.join(",")})`,
-    color: luminance(rgb) < 0.33 ? "#ffffff" : "#14204a",
-  };
+  let intensity = Math.min(1, Math.abs(r));
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const rgb = mix(theme.sheet, r >= 0 ? theme.rPositive : theme.rNegative, intensity);
+    const lum = luminance(rgb);
+    const light = contrast(LIGHT_TEXT, lum);
+    const dark = contrast(DARK_TEXT, lum);
+    if (Math.max(light, dark) >= 4.6 || attempt === 11) {
+      return { background: `rgb(${rgb.join(",")})`, color: light >= dark ? "#ffffff" : "#14204a" };
+    }
+    intensity *= 0.88;
+  }
+  return {};
 }
 
 export function Heatmap({ names, labels, matrix }: { names: string[]; labels: Record<string, string>; matrix: number[][] }) {
@@ -117,7 +133,7 @@ export function Heatmap({ names, labels, matrix }: { names: string[]; labels: Re
   const positive = mix(theme.sheet, theme.rPositive, 1);
   return (
     <>
-      <div className={styles.heatmapWrap}>
+      <div className={styles.heatmapWrap} tabIndex={0} role="region" aria-label="Correlation heatmap (scrolls sideways on small screens)">
         <table className={styles.heatmap}>
           <caption className="visually-hidden">Pearson correlations between variables</caption>
           <thead>

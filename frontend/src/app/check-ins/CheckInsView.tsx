@@ -83,7 +83,7 @@ export function CheckInsView() {
             <EmptyState title="No results yet">Your completed check-ins will be listed here.</EmptyState>
           ) : null}
           {results.data && results.data.items.length > 0 ? (
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Your check-in history">
               <table className="table">
                 <thead>
                   <tr>

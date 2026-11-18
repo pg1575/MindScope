@@ -30,12 +30,14 @@ More screenshots (mobile dark mode, the one-tap mood log, breathing exercises) a
 12. [Data-science pipeline](#12-data-science-pipeline)
 13. [AI (Gemini) integration](#13-ai-gemini-integration)
 14. [Security and privacy](#14-security-and-privacy)
-15. [Testing](#15-testing)
-16. [How to add, change or remove a feature](#16-how-to-add-change-or-remove-a-feature)
-17. [Deployment](#17-deployment)
-18. [Team ownership](#18-team-ownership)
-19. [Notes for the final report](#19-notes-for-the-final-report)
-20. [Licences and attributions](#20-licences-and-attributions)
+15. [Evaluation against the APA App Evaluation Model](#15-evaluation-against-the-apa-app-evaluation-model)
+16. [Testing](#16-testing)
+17. [How to add, change or remove a feature](#17-how-to-add-change-or-remove-a-feature)
+18. [Deployment](#18-deployment)
+19. [Team ownership](#19-team-ownership)
+20. [Notes for the final report](#20-notes-for-the-final-report)
+21. [Licences and attributions](#21-licences-and-attributions)
+22. [References](#22-references)
 
 ---
 
@@ -51,6 +53,10 @@ More screenshots (mobile dark mode, the one-tap mood log, breathing exercises) a
 | **FR-6** Resources | Verified Indian helplines, campus support, 16 coping strategies (with guided breathing and grounding exercises), short guides, and a Gemini coping assistant. `frontend/src/app/resources`, `coping` |
 | Insights page (≥4 visualisations) | Six interactive charts with explanations, limitations and data tables. `frontend/src/app/insights` |
 | SDG "measurable impact" | Anonymous counters (check-ins completed, resource visits) and in-app feedback. `npm run metrics` |
+| My support plan | A private, printable plan for tough moments (warning signs, things that help, people to call, professional contacts), structured after safety-planning interventions. Linked from the crisis card. `frontend/src/app/support-plan`, `backend/src/services/supportPlan.service.ts` |
+| Patterns in your journal | Personal insights from the student's own tags ("on days tagged Friends your mood averaged 4.2 vs 3.1"). Never mixed with the public dataset. `dashboard.service.ts` |
+| Getting started | A five-step first-week checklist on the dashboard, because engagement with mental-health apps drops fastest in week one |
+| Installable app, offline help | PWA manifest and icons; a service worker shows the helplines when there is no connection (`frontend/public/sw.js`, `offline.html`) |
 
 ### Design and interaction
 
@@ -59,6 +65,7 @@ More screenshots (mobile dark mode, the one-tap mood log, breathing exercises) a
 - **One-tap mood logging** from any page (the "Log mood" button in the header) and from the dashboard's "today" card. Open pages refresh automatically.
 - **Animated, meaningful visuals:** score rings with trend sparklines, a speedometer gauge whose needle swings to your result, a radar chart of stress areas, a 12-week mood calendar with a summary, and six interactive dataset charts.
 - **Calm interactions:** a focused one-question-at-a-time check-in with an intro screen and number-key shortcuts (press 1–6), box breathing as a dot travelling round a square, a growing and shrinking breathing orb, a typing indicator and follow-up chips in the coping chat, and a contents list in the Insights margin that highlights the section you're reading.
+- **Installable and safe offline:** students can add MindScope to their home screen. If the connection drops, they see the helplines instead of an error, and nothing personal is stored on the device.
 - **Quality floor:** responsive from 360 px phones to desktops, automatic dark mode, visible keyboard focus everywhere, screen-reader labels and data tables for every chart, and all animation switched off when the device asks for reduced motion.
 
 ## 2. Tech stack
@@ -197,7 +204,8 @@ mindscope/
 ├── frontend/
 │   ├── next.config.ts        /api rewrite, security headers
 │   └── src/
-│       ├── proxy.ts          page-level route protection
+│       ├── proxy.ts          route protection + Content-Security-Policy nonce per request
+│       ├── app/manifest.ts   installable-app manifest (icons in public/icons, service worker public/sw.js)
 │       ├── app/              one folder per page (page.tsx + *View.tsx + *.module.css)
 │       ├── components/       ui/ (buttons, fields, switch, toasts), layout/ (header, quick mood log),
 │       │                     mood/ (MoodFace, picker), charts/ (gauges, calendar, Chart.js charts),
@@ -210,6 +218,7 @@ mindscope/
 │   ├── tests/                16 pytest checks
 │   ├── output/               insights.json, data_dictionary.csv, EDA_SUMMARY.md, figures/
 │   └── pipeline.py           CLI entry point
+├── e2e/                      Playwright end-to-end + axe accessibility tests (separate install)
 └── docs/
     ├── TESTING.md            test plan, usability-study protocol, results templates
     └── screenshots/
@@ -346,6 +355,8 @@ All routes are in `backend/src/routes/index.ts`. Responses are JSON. Errors look
 | GET | `/api/coping/saved` | ✓ | Saved strategies |
 | POST | `/api/coping/saved` | ✓ | `{ strategyId }` or `{ title, content }` |
 | DELETE | `/api/coping/saved/:id` | ✓ | Remove a saved strategy |
+| GET | `/api/support-plan` | ✓ | The student's support plan (empty sections if none yet) |
+| PUT | `/api/support-plan` | ✓ | Replace the plan: `{ warningSigns, copingSteps, distractions, contacts: [{name, phone}], reasons }` |
 | POST | `/api/metrics/resource-click` | | `{ resourceId }`: anonymous counter |
 | POST | `/api/feedback` | ✓ | `{ usefulness, easeOfUse, comment?, page? }`: stored without a user id |
 
@@ -361,6 +372,7 @@ Personal data (each document references its owner's `user` id, and every query f
 | `assessmentresults` | `AssessmentResult.ts` | `type`, `answers[]`, `score`, `maxScore`, `band {key,label,tone}`, `details`, `createdAt` |
 | `moodentries` | `MoodEntry.ts` | `mood` (1–5), `tags[]`, `note` (private, max 500), `loggedAt` |
 | `savedstrategies` | `SavedStrategy.ts` | `kind` (`library`/`assistant`), `strategyId?`, `title`, `content` |
+| `supportplans` | `SupportPlan.ts` | one per student: `warningSigns[]`, `copingSteps[]`, `distractions[]`, `contacts[{name, phone}]`, `reasons[]` |
 
 Aggregate and anonymous data (no user ids):
 
@@ -411,23 +423,38 @@ To change the model or wording, edit `GEMINI_MODEL` / `GEMINI_FALLBACK_MODEL` in
 - Session = JWT in an **httpOnly, SameSite=Lax** cookie (`Secure` in production). The API also accepts `Authorization: Bearer`.
 - **Every** personal query filters by the logged-in user's id. Tests prove one student can't read, change or delete another's data.
 - All input is validated with Zod schemas. Bodies are stripped of `$`/dotted keys (NoSQL injection), state-changing requests must be JSON (CSRF hardening), and bodies are capped at 100 kB.
-- `helmet` security headers on the API; `nosniff`, `DENY` framing, referrer and permissions policies on the web app.
+- `helmet` security headers on the API. The web app sends a strict **Content-Security-Policy with a fresh nonce on every request** (`src/proxy.ts`): only scripts Next.js marks with that nonce can run, which blocks injected scripts (XSS). It also sends HSTS, `X-Frame-Options: DENY`, `nosniff`, `Cross-Origin-Opener-Policy`, and referrer and permissions policies. Nonces need dynamic rendering, which is why every page shows as `ƒ` in the build output.
+- The service worker only handles page navigations and serves `offline.html`. It never caches API responses or personal data.
 - Rate limits: login (10 per 15 min per IP + email), sign-up, AI endpoints (15 per 10 min per student), anonymous metrics.
 - A central error handler means no stack traces leak. Unexpected errors are logged and reported as a generic 500.
 - Data rights: export everything as JSON, or delete the account and every personal record.
 - Helpline numbers were verified on 18 November 2026 (`content/helplines.json`). Re-check them before each release.
 
-## 15. Testing
+## 15. Evaluation against the APA App Evaluation Model
+
+The American Psychiatric Association's App Evaluation Model (Torous et al., 2018; operationalised as the 105-question MIND database by Lagan et al., 2020) asks five questions in order. Here is how MindScope answers them, including what it doesn't yet do. This table can go straight into the final report.
+
+| Level | What it asks | How MindScope addresses it | Gaps and next steps |
+|---|---|---|---|
+| 1. Access and background | Who made it, what does it cost, who can use it? | Free; built by a student team under faculty supervision; works in any modern browser and installs as an app; responsive down to 360 px; offline helplines; no ads | English only (Hindi and regional languages would widen access) |
+| 2. Privacy and security | What data is collected, who sees it, can users leave? | Collects only what features need; httpOnly sessions, CSP, HTTPS, access control proven by tests; export everything; delete everything; AI is opt-in and de-identified; free-tier Gemini data use is explained in Settings | No standalone privacy-policy page yet; encryption at rest depends on the database host (MongoDB Atlas encrypts by default) |
+| 3. Clinical foundation | Is it evidence-based? Is it safe? | Published scales (WHO-5, PSS-10) scored by their published rules; coping strategies drawn from established techniques; a support plan structured after safety planning (Nuij et al., 2021); crisis language routed to helplines before any AI; non-diagnostic wording throughout | Not clinically validated as a whole; the usability study (docs/TESTING.md) is a first step, and outcome measurement would be needed for any effectiveness claim |
+| 4. Engagement and usability | Is it easy and worth coming back to? | One-tap logging, a getting-started checklist, personal journal patterns, follow-up chips, WCAG 2.2 AA (axe: 0 violations; Lighthouse accessibility 100) | No reminders or notifications yet (a privacy-friendly calendar reminder would be a small next step) |
+| 5. Data integration towards a therapeutic goal | Can the data support care? | Full JSON export, and a printable support plan a student can take to a counsellor | No direct sharing with counsellors, deliberately out of scope for a self-help tool |
+
+## 16. Testing
 
 | Suite | Command | Count | Covers |
 |---|---|---|---|
 | Backend API and unit tests | `npm test` | 57 | Auth, scoring rules, validation, access control, mood CRUD, dashboard, recommendations, crisis detection, PII redaction, AI fallback and consent, insights import, data export and deletion, security headers, rate limits |
 | Data pipeline | `cd data-science && python -m pytest` | 16 | Dataset matches the report; every exported number equals an independent recalculation; validation rejects broken data |
-| End-to-end (manual, Playwright) | see `docs/TESTING.md` | 9 flows | Sign-up from the landing page, check-in, mood, live Gemini reply, crisis response, AI suggestions, feedback, mobile and dark mode, console-error audit |
+| End-to-end + accessibility | `cd e2e && npm test` (app running) | 13 | Sign-up from a mood, one-tap logging, keyboard check-in, journal edit/delete, support plan, helplines without an account, private-page redirects, crisis card without AI, offline helplines, **axe-core WCAG 2.2 AA scans of every page on desktop and mobile** |
+
+Latest results (18 November 2026): all 63 backend, 16 pipeline and 13 end-to-end tests pass. axe-core reports **zero WCAG 2.2 AA violations** across 16 page states. Lighthouse (simulated mid-range phone) scores **100 for accessibility, best practices and SEO** on the landing, Insights and Help pages. Performance is 73–81 there, with the largest content painted in about 1 s and no layout shift. Its blocking-time penalty comes mostly from the simulated 4× CPU slowdown.
 
 The full test plan, the manual checklist mapped to each requirement, and the **5-student usability study protocol** (success criterion 4) are in [`docs/TESTING.md`](docs/TESTING.md).
 
-## 16. How to add, change or remove a feature
+## 17. How to add, change or remove a feature
 
 ### Add a new check-in
 
@@ -481,6 +508,8 @@ If you change the *shape* of existing fields, bump `SCHEMA_VERSION` in `data-sci
 | Check-in interpretation text | The `interpret()` function in each `backend/src/assessments/*.ts` |
 | AI wording and rules | `backend/src/services/ai/prompts.ts` |
 | Crisis keywords | `backend/src/services/ai/safety.ts` (add a test case in `coping.test.ts`) |
+| Support-plan sections and hints | `SECTIONS` in `frontend/src/app/support-plan/SupportPlanView.tsx` (to add a stored section, also extend `SupportPlan.ts` and `supportPlanSchema`) |
+| Offline helplines page | `frontend/public/offline.html` (a backend test checks it lists every number in `helplines.json`) |
 
 ### Change the look
 
@@ -490,7 +519,7 @@ Colours, fonts, spacing and the notebook motifs are design tokens at the top of 
 
 Replace the CSV, update `VARIABLES`, `CATEGORIES`, `KEY_VARIABLES` and `REPORT_REFERENCE` in `data-science/mindscope_analytics/config.py`, re-run the pipeline and tests, and update the `datasetVariable` mapping in `backend/src/assessments/factorCheck.ts`.
 
-## 17. Deployment
+## 18. Deployment
 
 A free-tier setup that matches the architecture:
 
@@ -504,7 +533,7 @@ A free-tier setup that matches the architecture:
 
 Keep the Gemini key only in the API host's environment settings. If a key has ever been shared in chat, email or a document, create a new one in Google AI Studio and delete the old one.
 
-## 18. Team ownership
+## 19. Team ownership
 
 Following Table 5.2 of the Milestone-1 report:
 
@@ -512,9 +541,9 @@ Following Table 5.2 of the Milestone-1 report:
 |---|---|---|
 | Geetesh Dalal | Lead development, integration | `frontend/`, `backend/src/` |
 | Prakarsh Goel | Data preprocessing, EDA, insights | `data-science/`, `frontend/src/app/insights/` |
-| Mehul Kataria | Testing and validation | `backend/tests/`, `data-science/tests/`, `docs/TESTING.md` |
+| Mehul Kataria | Testing and validation | `backend/tests/`, `data-science/tests/`, `e2e/`, `docs/TESTING.md` |
 
-## 19. Notes for the final report
+## 20. Notes for the final report
 
 Things found while building that are worth reflecting in the final report:
 
@@ -525,11 +554,23 @@ Things found while building that are worth reflecting in the final report:
 - **A non-linear finding:** blood pressure has the weakest correlation (r = 0.39), but Level 1 has the *lowest* average, so a straight-line measure understates the group differences.
 - **PSS-10 permission:** free for academic use. The current route is a no-cost request through Mapi Research Trust (ePROVIDE); submit it before the final demo. WHO-5 needs no permission.
 - **Gemini terms:** 18+ confirmation at sign-up, opt-in personalisation and redaction were added because of the API's terms (no apps aimed at minors, no medical advice, free-tier prompts may be used for product improvement).
+- **Beyond Milestone-1 scope (worth presenting as extensions):** the support plan, personal journal patterns, the installable/offline app, the CSP, and the automated accessibility testing, all motivated in section 15.
 
-## 20. Licences and attributions
+## 21. Licences and attributions
 
 - **Dataset:** Student Stress Level Dataset (`StressLevelDataset.csv`), Kaggle, Sultanul Ovi, Apache License 2.0 (per the Milestone-1 report).
 - **WHO-5 Well-Being Index:** WHO Regional Office for Europe (1998). Free to use without permission.
 - **Perceived Stress Scale:** © Sheldon Cohen. Cohen, Kamarck & Mermelstein (1983); Cohen & Williamson (1988). Used for non-profit academic and educational purposes.
 - **Fonts:** Literata and Atkinson Hyperlegible Next (SIL Open Font License), self-hosted via Fontsource.
 - **Coping strategies, guides, Stress Factors Check and all interface copy:** original MindScope content.
+
+## 22. References
+
+- Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. *Journal of Health and Social Behavior, 24*(4), 385–396.
+- Cohen, S., & Williamson, G. (1988). Perceived stress in a probability sample of the United States. In S. Spacapan & S. Oskamp (Eds.), *The Social Psychology of Health*. Sage.
+- Lagan, S., Aquino, P., Emerson, M. R., Fortuna, K., Walker, R., & Torous, J. (2020). Actionable health app evaluation: translating expert frameworks into objective metrics. *npj Digital Medicine, 3*, 100.
+- Nuij, C., van Ballegooijen, W., de Beurs, D., et al. (2021). Safety planning-type interventions for suicide prevention: meta-analysis. *British Journal of Psychiatry, 219*(2), 419–426.
+- Stanley, B., & Brown, G. K. (2012). Safety Planning Intervention: a brief intervention to mitigate suicide risk. *Cognitive and Behavioral Practice, 19*(2), 256–264.
+- Topp, C. W., Østergaard, S. D., Søndergaard, S., & Bech, P. (2015). The WHO-5 Well-Being Index: a systematic review of the literature. *Psychotherapy and Psychosomatics, 84*(3), 167–176.
+- Torous, J. B., Chan, S. R., Gipson, S. Y. M. T., et al. (2018). A hierarchical framework for evaluation and informed decision making regarding smartphone apps for clinical care. *Psychiatric Services, 69*(5), 498–500.
+- W3C (2023). *Web Content Accessibility Guidelines (WCAG) 2.2*. W3C Recommendation.

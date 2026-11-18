@@ -1,0 +1,168 @@
+.list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.card h2 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.card p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.meta {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.card .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.cardBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stepper {
+  max-width: 720px;
+}
+
+.progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--neutral-tint);
+  overflow: hidden;
+  margin: var(--space-3) 0 var(--space-5);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.25s ease;
+}
+
+.question legend {
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: var(--space-5);
+  padding: 0;
+}
+
+.question {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.8rem 1rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 10px;
+  background: var(--sheet);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.option:hover {
+  border-color: var(--ink);
+}
+
+.option:has(input:checked) {
+  border: 2.5px solid var(--ink);
+  background: var(--accent-tint);
+}
+
+.option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.option input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+  margin: 0;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.resultTop {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .resultTop {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: start;
+  }
+}
+
+.headline {
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.25;
+  margin-bottom: var(--space-3);
+}
+
+.focusList {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.focus {
+  display: grid;
+  gap: var(--space-3);
+  border-top: 2px solid var(--ink);
+  padding-top: var(--space-3);
+}
+
+.focus h3 {
+  margin: 0;
+}
+
+.strategies {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 760px) {
+  .strategies {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,133 @@
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.pageHeader h1 {
+  margin-bottom: var(--space-2);
+}
+
+.pageHeader p {
+  margin-bottom: 0;
+  color: var(--ink-soft);
+  font-size: 1.075rem;
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  color: var(--ink-soft);
+}
+
+.empty {
+  border: 1.5px dashed var(--rule-strong);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  background: transparent;
+}
+
+.empty h3 {
+  margin-bottom: var(--space-1);
+}
+
+.empty p {
+  color: var(--ink-soft);
+}
+
+.dialog {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: 6px 6px 0 var(--rule);
+  background: var(--sheet);
+  color: var(--ink);
+  padding: var(--space-6);
+  width: min(460px, calc(100vw - 2rem));
+}
+
+.dialog::backdrop {
+  background: rgba(14, 21, 48, 0.45);
+}
+
+.dialog h2 {
+  font-size: var(--step-1);
+}
+
+.toasts {
+  position: fixed;
+  z-index: 60;
+  bottom: var(--space-5);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(420px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--rule-strong);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 999px;
+  padding: 3px;
+  background: var(--sheet);
+  gap: 2px;
+}
+
+.segmented button {
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-size: var(--step--1);
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--ink-soft);
+  min-height: 32px;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.passwordWrap {
+  position: relative;
+}
+
+.passwordWrap input {
+  padding-right: 4.5rem;
+}
+
+.reveal {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: var(--step--1);
+  cursor: pointer;
+  padding: 0.4rem 0.6rem;
+  border-radius: 999px;
+}

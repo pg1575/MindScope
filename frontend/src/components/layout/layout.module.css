@@ -1,0 +1,225 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.bar {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  height: var(--header-h);
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-serif);
+  font-weight: 650;
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+}
+
+.logo:hover {
+  text-decoration: none;
+}
+
+.nav {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-4);
+}
+
+.navLink {
+  position: relative;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+}
+
+.navLink:hover {
+  color: var(--ink);
+  background: var(--accent-tint);
+  text-decoration: none;
+}
+
+.navLink[aria-current="page"] {
+  color: var(--ink);
+  background: linear-gradient(transparent 60%, var(--highlight) 60%, var(--highlight) 90%, transparent 90%);
+}
+
+.right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.help {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--support);
+  color: var(--support);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.help:hover {
+  background: var(--support-tint);
+  text-decoration: none;
+}
+
+.desktopOnly {
+  display: none;
+}
+
+.account {
+  position: relative;
+}
+
+.accountButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1.5px solid var(--rule-strong);
+  background: var(--sheet);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem 0.2rem 0.2rem;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  min-height: 38px;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--font-serif);
+  font-weight: 650;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 200px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--rule);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+}
+
+.menu a,
+.menu button {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menu a:hover,
+.menu button:hover {
+  background: var(--accent-tint);
+  text-decoration: none;
+}
+
+.menuToggle {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 10px;
+  background: var(--sheet);
+  cursor: pointer;
+}
+
+.mobilePanel {
+  border-top: 1px solid var(--rule);
+  padding: var(--space-3) var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  background: var(--paper);
+}
+
+.mobilePanel .navLink {
+  align-self: flex-start;
+  font-size: 1.05rem;
+  padding: 0.65rem 0.6rem;
+}
+
+@media (min-width: 980px) {
+  .nav {
+    display: flex;
+  }
+  .menuToggle,
+  .mobilePanel {
+    display: none;
+  }
+  .desktopOnly {
+    display: inline-flex;
+  }
+}
+
+.footer {
+  border-top: 1px solid var(--rule);
+  background: var(--sheet);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.footerInner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  display: grid;
+  gap: var(--space-5);
+}
+
+.footer p {
+  max-width: 70ch;
+  margin-bottom: var(--space-2);
+}
+
+.footer strong {
+  color: var(--ink);
+}
+
+@media (min-width: 860px) {
+  .footerInner {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}

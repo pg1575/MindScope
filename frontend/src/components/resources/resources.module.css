@@ -1,0 +1,171 @@
+.helplines {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 760px) {
+  .helplines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.helpline {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  background: var(--sheet);
+}
+
+.helplinePrimary {
+  border: 2px solid var(--support);
+  background: var(--support-tint);
+}
+
+.helpline h3 {
+  margin-bottom: 0;
+}
+
+.org {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  margin-bottom: var(--space-2);
+}
+
+.phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 650;
+  color: var(--ink);
+  text-decoration: none;
+  margin: var(--space-1) 0;
+}
+
+.phone:hover {
+  text-decoration: underline;
+}
+
+.helpline p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--step--1);
+}
+
+.callout {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.callout h3 {
+  margin: 0;
+}
+
+.calloutContacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.strategy {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  padding: var(--space-4) var(--space-5);
+}
+
+.strategyHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.strategyHead h3 {
+  margin-bottom: var(--space-1);
+}
+
+.minutes {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.strategy p {
+  margin-bottom: var(--space-3);
+}
+
+.steps {
+  margin: var(--space-3) 0;
+}
+
+.why {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  border-top: 1px dashed var(--rule-strong);
+  padding-top: var(--space-3);
+}
+
+.exercise {
+  margin: var(--space-4) 0;
+  padding: var(--space-5);
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.breathStage {
+  width: 180px;
+  height: 180px;
+  display: grid;
+  place-items: center;
+}
+
+.breathShape {
+  width: 100px;
+  height: 100px;
+  border-radius: 24px;
+  background: var(--sheet);
+  border: 3px solid var(--ink);
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+}
+
+.breathLabel {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.groundCount {
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  line-height: 1;
+  font-weight: 650;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rule-strong);
+}
+
+.dotOn {
+  background: var(--ink);
+}

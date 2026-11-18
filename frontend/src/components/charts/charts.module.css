@@ -1,0 +1,111 @@
+.figure {
+  margin: 0;
+}
+
+.figure figcaption h2,
+.figure figcaption h3 {
+  margin-bottom: var(--space-2);
+}
+
+.figure figcaption p {
+  color: var(--ink-soft);
+}
+
+.canvas {
+  position: relative;
+  width: 100%;
+  margin: var(--space-4) 0;
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.notes p {
+  margin: 0;
+}
+
+.bars {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: minmax(110px, 180px) 1fr 3rem;
+  gap: var(--space-3);
+  align-items: center;
+  font-size: var(--step--1);
+}
+
+.barTrack {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--neutral-tint);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ink);
+}
+
+.barValue {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.heatmapWrap {
+  overflow-x: auto;
+  margin: var(--space-4) 0;
+}
+
+.heatmap {
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.heatmap th {
+  font-weight: 700;
+  color: var(--ink-soft);
+  padding: 0.25rem 0.4rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.heatmap thead th {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-align: left;
+  vertical-align: bottom;
+  height: 9.5rem;
+}
+
+.heatmap td {
+  min-width: 3rem;
+  height: 2.4rem;
+  text-align: center;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.legendScale {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.legendGradient {
+  width: 180px;
+  height: 10px;
+  border-radius: 999px;
+}

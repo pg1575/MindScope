@@ -1,0 +1,79 @@
+.layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.logger {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.logger h2 {
+  margin: 0;
+}
+
+.label {
+  font-weight: 700;
+  margin-bottom: var(--space-2);
+  display: block;
+}
+
+.counter {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.day h3 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: var(--space-1);
+  margin-bottom: 0;
+}
+
+.entries {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+  margin: 0;
+}
+
+.entryEmoji {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.entry p {
+  margin: var(--space-1) 0 0;
+}
+
+.entryTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.editor {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--accent-tint);
+  border-radius: var(--radius);
+}

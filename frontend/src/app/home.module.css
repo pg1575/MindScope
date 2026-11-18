@@ -1,0 +1,126 @@
+.hero {
+  padding-top: var(--space-4);
+}
+
+.heroTitle {
+  font-size: var(--step-4);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  max-width: 11ch;
+  margin-bottom: var(--space-5);
+}
+
+.lede {
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  color: var(--ink-soft);
+  max-width: 52ch;
+  margin-bottom: var(--space-6);
+}
+
+.heroSheet {
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  max-width: 760px;
+}
+
+.heroSheet .small {
+  margin: var(--space-4) 0 0;
+}
+
+.features {
+  display: grid;
+  gap: var(--space-5) var(--space-6);
+}
+
+@media (min-width: 760px) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.feature {
+  border-top: 2px solid var(--ink);
+  padding-top: var(--space-3);
+}
+
+.feature h2 {
+  font-size: 1.45rem;
+  margin-bottom: var(--space-2);
+}
+
+.feature p {
+  color: var(--ink-soft);
+  margin-bottom: var(--space-2);
+}
+
+.dataStrip {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-6);
+}
+
+@media (min-width: 760px) {
+  .dataStrip {
+    grid-template-columns: auto 1fr;
+    gap: var(--space-6);
+  }
+}
+
+.dataNumber {
+  font-family: var(--font-serif);
+  font-size: clamp(3.2rem, 2.4rem + 3vw, 5rem);
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dataStrip p {
+  font-size: 1.1rem;
+}
+
+.promises {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 760px) {
+  .promises {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.promises li {
+  margin: 0;
+}
+
+.promises strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  margin-bottom: var(--space-1);
+}
+
+.authLayout {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .authLayout {
+    grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  }
+}
+
+.authAside {
+  color: var(--ink-soft);
+  padding-top: var(--space-4);
+}
+
+.authAside h2 {
+  font-size: 1.3rem;
+  color: var(--ink);
+}

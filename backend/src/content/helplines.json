@@ -1,0 +1,59 @@
+{
+  "lastVerified": "2026-11-18",
+  "helplines": [
+    {
+      "id": "tele-manas",
+      "name": "Tele-MANAS",
+      "organisation": "Ministry of Health and Family Welfare, Government of India",
+      "phone": "14416",
+      "altPhone": "1-800-891-4416",
+      "hours": "24×7, free, in 20 languages",
+      "description": "The national tele-mental health helpline. Trained counsellors listen and can connect you to further care.",
+      "website": "https://telemanas.mohfw.gov.in",
+      "primary": true
+    },
+    {
+      "id": "emergency",
+      "name": "Emergency services",
+      "organisation": "Police, fire and ambulance",
+      "phone": "112",
+      "hours": "24×7",
+      "description": "Call if you or someone else is in immediate danger.",
+      "primary": true
+    },
+    {
+      "id": "vandrevala",
+      "name": "Vandrevala Foundation helpline",
+      "organisation": "Vandrevala Foundation",
+      "phone": "+91 99996 66555",
+      "hours": "24×7, free",
+      "description": "Free mental health support from trained counsellors.",
+      "website": "https://www.vandrevalafoundation.com"
+    },
+    {
+      "id": "icall",
+      "name": "iCall",
+      "organisation": "Tata Institute of Social Sciences (TISS)",
+      "phone": "+91 91529 87821",
+      "email": "icall@tiss.ac.in",
+      "hours": "Mon–Sat, 8 am–9 pm",
+      "description": "Free counselling by phone and email from qualified mental health professionals.",
+      "website": "https://icallhelpline.org"
+    },
+    {
+      "id": "anti-ragging",
+      "name": "National Anti-Ragging Helpline",
+      "organisation": "University Grants Commission (UGC)",
+      "phone": "1800-180-5522",
+      "email": "helpline@antiragging.in",
+      "hours": "24×7, toll-free",
+      "description": "Report ragging or bullying at any college to a national helpline outside your institution.",
+      "website": "https://www.antiragging.in"
+    }
+  ],
+  "international": {
+    "name": "Find A Helpline",
+    "description": "Outside India? Find a free, confidential helpline in your country.",
+    "website": "https://findahelpline.com"
+  }
+}

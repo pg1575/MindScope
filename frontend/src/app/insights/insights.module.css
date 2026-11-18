@@ -1,0 +1,90 @@
+.hero {
+  padding: var(--space-6);
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+}
+
+.hero h1 {
+  font-size: var(--step-4);
+  line-height: 1.05;
+  max-width: 16ch;
+  margin-bottom: var(--space-4);
+}
+
+.hero p {
+  font-size: 1.08rem;
+}
+
+.publicBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--level-1);
+  color: var(--ink);
+  background: var(--sheet);
+  font-weight: 700;
+  font-size: var(--step--1);
+  margin-bottom: var(--space-4);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.facts li + li {
+  margin-top: 0;
+}
+
+.facts strong {
+  color: var(--ink);
+}
+
+.findings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 760px) {
+  .findings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.findings li {
+  margin: 0;
+  border-top: 2px solid var(--ink);
+  padding-top: var(--space-3);
+}
+
+.findings h3 {
+  font-size: 1.05rem;
+}
+
+.findings p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-3);
+}
+
+.selectInline {
+  max-width: 320px;
+}

@@ -1,0 +1,53 @@
+.scale {
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.track {
+  position: relative;
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+}
+
+.segment {
+  height: 100%;
+}
+
+.marker {
+  position: absolute;
+  top: -7px;
+  width: 4px;
+  height: 26px;
+  border-radius: 2px;
+  background: var(--ink);
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 2px var(--sheet);
+}
+
+.segmentLabels {
+  display: flex;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  margin-top: var(--space-2);
+}
+
+.segmentLabels span {
+  text-align: center;
+  padding: 0 2px;
+}
+
+.bigScore {
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 2rem + 4vw, 4.5rem);
+  font-weight: 650;
+  line-height: 1;
+}
+
+.outOf {
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-weight: 700;
+}

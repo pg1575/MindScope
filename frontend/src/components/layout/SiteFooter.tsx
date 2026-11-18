@@ -1,6 +1,12 @@
 import Link from "next/link";
 import styles from "./layout.module.css";
 
+const TEAM = [
+  { first: "Geetesh", full: "Geetesh Dalal", initial: "G", tone: styles.ink },
+  { first: "Prakarsh", full: "Prakarsh Goel", initial: "P", tone: styles.sun },
+  { first: "Mehul", full: "Mehul Kataria", initial: "M", tone: styles.sky },
+];
+
 export function SiteFooter() {
   return (
     <footer className={styles.footer}>
@@ -16,11 +22,22 @@ export function SiteFooter() {
           </p>
         </div>
         <div>
-          <p>
-            A capstone project by Geetesh Dalal, Prakarsh Goel and Mehul Kataria (Group G417), supervised by Dr. Nisha Ahuja,
-            Bennett University.
-          </p>
+          <p>A Bennett University capstone project (Group G417), supervised by Dr. Nisha Ahuja.</p>
           <p>Built for SDG 3 (good health and well-being) and SDG 4 (quality education).</p>
+        </div>
+
+        <div className={styles.signature}>
+          <span className={styles.avatars} aria-hidden="true">
+            {TEAM.map((member) => (
+              <span key={member.first} className={`${styles.avatarChip} ${member.tone}`}>
+                {member.initial}
+              </span>
+            ))}
+          </span>
+          <p className={styles.madeBy}>
+            Made with care by <strong>Geetesh</strong>, <strong>Prakarsh</strong> &amp; <strong>Mehul</strong>
+          </p>
+          <p className={styles.fullNames}>{TEAM.map((member) => member.full).join(", ").replace(/, ([^,]*)$/, " and $1")}</p>
         </div>
       </div>
     </footer>
